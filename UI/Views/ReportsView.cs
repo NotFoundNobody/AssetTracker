@@ -73,7 +73,19 @@ namespace UI.Views
                 "Transaction History",
                 "Person Assets",
                 "Equipment History",
-                "Full Inventory"
+                "Full Inventory",
+                "Warehouse Assets",
+                "Assets Without Holder",
+                "Deliveries In Range",
+                "Returns In Range",
+                "Transfers In Range",
+                "Broken Assets",
+                "Awaiting Repair",
+                "Out Of Service",
+                "Missing Assets",
+                "Scrapped Assets",
+                "Awaiting Scrap",
+                "Incomplete Info"
             });
 
             _reportCombo.SelectedIndex = 0;
@@ -391,6 +403,144 @@ namespace UI.Views
                                     ? string.Empty
                                     : LanguageService.FormatDate(
                                         e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 8:
+                    case 9:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                        var filteredAssets = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        var selected = _reportCombo.SelectedIndex switch
+                        {
+                            8 => filteredAssets.Where(e =>
+                                e.HolderPersonID == null),
+                            9 => filteredAssets.Where(e =>
+                                e.HolderPersonID == null),
+                            13 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("آسیب") ||
+                                e.StatusName.Contains("خراب")),
+                            14 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("تعمیر")),
+                            15 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("رده خارج")),
+                            16 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("گم") ||
+                                e.StatusName.Contains("مفقود")),
+                            17 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("امحا شده")),
+                            _ => filteredAssets.Where(e =>
+                                e.StatusName.Contains("انتظار امحا"))
+                        };
+
+                        var selectedList = selected.ToList();
+
+                        _chartData = selectedList
+                            .GroupBy(e => e.StatusName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = _reportCombo.Text,
+                                Count = g.Count()
+                            })
+                            .ToList();
+
+                        _grid.DataSource = selectedList
+                            .OrderBy(e => e.EquipmentAssetNumber)
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                Holder = e.HolderName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 10:
+                    case 11:
+                    case 12:
+                        var ranged = await _reportService.GetHistoryAsync(
+                            _fromPicker.Value, _toPicker.Value);
+
+                        string modeName = _reportCombo.SelectedIndex switch
+                        {
+                            10 => "Assign",
+                            11 => "Return",
+                            _ => "Transfer"
+                        };
+
+                        var rangedList = ranged
+                            .Where(t => t.ModeName == modeName ||
+                                        t.ModeName.Contains(modeName))
+                            .ToList();
+
+                        _chartData = rangedList
+                            .GroupBy(t => t.PersonName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = _reportCombo.Text,
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = rangedList
+                            .OrderBy(t => t.DateCreate)
+                            .Select(t => new
+                            {
+                                Equipment = t.EquipmentName,
+                                Person = t.PersonName,
+                                Mode = t.ModeName,
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate),
+                                t.Description
+                            })
+                            .ToList();
+                        break;
+
+                    case 19:
+                        var incomplete = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        var incompleteList = incomplete
+                            .Where(e =>
+                                string.IsNullOrWhiteSpace(e.Description) ||
+                                string.IsNullOrWhiteSpace(e.TypeName) ||
+                                string.IsNullOrWhiteSpace(e.StatusName))
+                            .ToList();
+
+                        _chartData = incompleteList
+                            .GroupBy(e => e.TypeName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Incomplete Info",
+                                Count = g.Count()
+                            })
+                            .ToList();
+
+                        _grid.DataSource = incompleteList
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                e.Description
                             })
                             .ToList();
                         break;
