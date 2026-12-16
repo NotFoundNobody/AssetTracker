@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -557,7 +558,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete role '{role.Name}'?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -758,7 +759,7 @@ namespace UI.Views
 
         private static void ShowInfo(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text, "AssetTracker",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
