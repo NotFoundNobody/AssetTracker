@@ -34,6 +34,7 @@ namespace UI.Localization
             };
 
         private static bool _applying;
+        private static bool _formatting;
         private static readonly HashSet<DataGridView> _hookedGrids = new();
 
         public static LanguageDefinition Current { get; private set; } =
@@ -60,26 +61,10 @@ namespace UI.Localization
             if (saveForUser)
                 SaveForCurrentUser(Current.Code);
 
-            ApplyCulture();
             ApplyToAllOpenForms();
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
 
-        // Persian UI uses the Persian (Jalali) calendar.
-        private static void ApplyCulture()
-        {
-            try
-            {
-                var culture = new CultureInfo(
-                    Current.Code == "fa" ? "fa-IR" : "en-US");
-                CultureInfo.CurrentCulture = culture;
-                CultureInfo.CurrentUICulture = culture;
-            }
-            catch (Exception ex)
-            {
-                Program.LogException(ex, "Apply culture");
-            }
-        }
 
         // Load the signed-in user's saved language, if any.
         public static void LoadForCurrentUser()
@@ -90,7 +75,6 @@ namespace UI.Localization
                 ? Languages[code!.Trim()]
                 : Languages[DefaultCode];
 
-            ApplyCulture();
             ApplyToAllOpenForms();
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
@@ -191,18 +175,29 @@ namespace UI.Localization
                 {
                     grid.CellFormatting += (_, e) =>
                     {
-                        if (e.Value is string text)
-                            e.Value = T(text);
-                        else if (e.Value is bool flag)
-                            e.Value = T(flag ? "Yes" : "No");
-                        else if (e.Value is DateTime date &&
-                                 Current.Code == "fa")
+                        // Formatting must never re-enter itself.
+                        if (_formatting)
+                            return;
+
+                        _formatting = true;
+
+                        try
                         {
-                            var calendar = new PersianCalendar();
-                            e.Value =
-                                $"{calendar.GetYear(date)}/" +
-                                $"{calendar.GetMonth(date):00}/" +
-                                $"{calendar.GetDayOfMonth(date):00}";
+                            if (e.Value is string text)
+                                e.Value = T(text);
+                            else if (e.Value is DateTime date &&
+                                     Current.Code == "fa")
+                            {
+                                var calendar = new PersianCalendar();
+                                e.Value =
+                                    $"{calendar.GetYear(date)}/" +
+                                    $"{calendar.GetMonth(date):00}/" +
+                                    $"{calendar.GetDayOfMonth(date):00}";
+                            }
+                        }
+                        finally
+                        {
+                            _formatting = false;
                         }
                     };
                 }
