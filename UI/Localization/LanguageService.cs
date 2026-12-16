@@ -130,16 +130,18 @@ namespace UI.Localization
             return best ?? text;
         }
 
-        // Jalali date in Persian, ISO date otherwise.
+        // Date with 24-hour time; Jalali in Persian.
         public static string FormatDate(DateTime date)
         {
+            string time = date.ToString("HH:mm:ss");
+
             if (Current.Code != "fa")
-                return date.ToString("yyyy-MM-dd");
+                return date.ToString("yyyy-MM-dd") + " " + time;
 
             var calendar = new PersianCalendar();
             return $"{calendar.GetYear(date)}/" +
                    $"{calendar.GetMonth(date):00}/" +
-                   $"{calendar.GetDayOfMonth(date):00}";
+                   $"{calendar.GetDayOfMonth(date):00} {time}";
         }
 
         // The loop itself: every control, grid header, and
