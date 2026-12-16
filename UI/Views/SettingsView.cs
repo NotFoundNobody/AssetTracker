@@ -85,7 +85,9 @@ namespace UI.Views
 
             languageBox.SelectedIndexChanged += (_, _) =>
             {
-                if (languageBox.SelectedIndex >= 0)
+                if (languageBox.SelectedIndex >= 0 &&
+                    LanguageService.Supported[languageBox.SelectedIndex].Code
+                        != LanguageService.Current.Code)
                 {
                     LanguageService.SetLanguage(
                         LanguageService.Supported[languageBox.SelectedIndex].Code,
