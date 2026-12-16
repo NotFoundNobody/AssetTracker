@@ -221,6 +221,15 @@ namespace UI.Localization
                             e.Value = FormatDate(date);
                             e.FormattingApplied = true;
                         }
+                        else if (e.Value is string text &&
+                                 (text == "Assign" ||
+                                  text == "Assignment" ||
+                                  text == "Return" ||
+                                  text == "Transfer"))
+                        {
+                            e.Value = T(text);
+                            e.FormattingApplied = true;
+                        }
                     };
                 }
 
