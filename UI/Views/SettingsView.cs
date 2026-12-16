@@ -302,6 +302,7 @@ namespace UI.Views
             try
             {
                 using var form = new ChangePasswordForm();
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
