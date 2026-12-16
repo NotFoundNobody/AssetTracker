@@ -348,6 +348,22 @@ namespace UI.Localization
             ["HolderName"] = "تحویل‌گیرنده",
             ["AssignedAt"] = "تاریخ تحویل",
             ["EquipmentAssetNumber"] = "شماره اموال",
+            ["Database restored. Please close and reopen the app."] = "دیتابیس بازیابی شد. برنامه را ببندید و دوباره باز کنید.",
+            ["Database restored. Please restart the app."] = "دیتابیس بازیابی شد. برنامه را دوباره راه‌اندازی کنید.",
+            ["CellPhone"] = "شماره موبایل",
+            ["FirstName"] = "نام",
+            ["LastName"] = "نام خانوادگی",
+            ["NationalCode"] = "کد ملی",
+            ["PersonID"] = "شناسه شخص",
+            ["StatusName"] = "وضعیت",
+            ["UsageCount"] = "تعداد استفاده",
+            ["EquipmentType"] = "نوع تجهیز",
+            ["EquipmentStatus"] = "وضعیت تجهیز",
+            ["Date"] = "تاریخ",
+            ["RoleName"] = "نقش",
+            ["IsActive"] = "فعال",
+            ["PermissionCount"] = "تعداد دسترسی",
+            ["AccessSummary"] = "دسترسی‌ها",
         };
     }
 }
