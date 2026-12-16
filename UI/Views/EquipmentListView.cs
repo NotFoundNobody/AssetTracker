@@ -307,8 +307,15 @@ namespace UI.Views
                     e.HolderName.Contains(keyword, StringComparison.OrdinalIgnoreCase));
             }
 
+            foreach (var item in filtered)
+            {
+                item.TypeName = LanguageService.T(item.TypeName);
+                item.StatusName = LanguageService.T(item.StatusName);
+            }
+
             _grid.DataSource = null;
             _grid.DataSource = filtered.ToList();
+            LanguageService.Apply(this);
 
             _countLabel.Text = $"Total assets: {_equipment.Count}";
             UpdateActionButtons();
