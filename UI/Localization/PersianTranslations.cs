@@ -374,6 +374,12 @@ namespace UI.Localization
             ["Operator"] = "اپراتور",
             ["Viewer"] = "مشاهده‌گر",
             ["System Administrator"] = "مدیر سیستم",
+            ["Are you sure you want to delete {0}?"] = "مطمئنید {0} حذف شود؟",
+            ["User: {0}"] = "کاربر: {0}",
+            ["Person: {0}"] = "شخص: {0}",
+            ["Group / Role: {0}"] = "گروه / نقش: {0}",
+            ["Active: {0}"] = "فعال: {0}",
+            ["Permissions ({0}):"] = "دسترسی‌ها ({0}):",
         };
     }
 }
