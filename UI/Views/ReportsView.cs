@@ -268,7 +268,7 @@ namespace UI.Views
                 _chartPanel.Invalidate();
 
                 _statusLabel.Text =
-                    LanguageService.T($"Report ready. Rows: {_grid.Rows.Count}";
+                    LanguageService.T($"Report ready. Rows: {_grid.Rows.Count}");
             }
             catch (Exception ex)
             {
