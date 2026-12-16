@@ -193,7 +193,7 @@ namespace UI.Views
         {
             try
             {
-                _statusLabel.Text = "Running report...";
+                _statusLabel.Text = LanguageService.T("Running report...");
                 _grid.DataSource = null;
 
                 switch (_reportCombo.SelectedIndex)
@@ -268,12 +268,12 @@ namespace UI.Views
                 _chartPanel.Invalidate();
 
                 _statusLabel.Text =
-                    $"Report ready. Rows: {_grid.Rows.Count}";
+                    LanguageService.T($"Report ready. Rows: {_grid.Rows.Count}";
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Run report");
-                _statusLabel.Text = "Report failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Report failed. Check the Logs folder.");
             }
         }
 
@@ -461,7 +461,7 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Export report");
-                _statusLabel.Text = "Export failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Export failed. Check the Logs folder.");
             }
         }
 
