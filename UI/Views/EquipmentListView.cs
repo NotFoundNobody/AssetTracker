@@ -307,12 +307,6 @@ namespace UI.Views
                     e.HolderName.Contains(keyword, StringComparison.OrdinalIgnoreCase));
             }
 
-            foreach (var item in filtered)
-            {
-                item.TypeName = LanguageService.T(item.TypeName);
-                item.StatusName = LanguageService.T(item.StatusName);
-            }
-
             _grid.DataSource = null;
             _grid.DataSource = filtered.ToList();
             LanguageService.Apply(this);
@@ -582,8 +576,6 @@ namespace UI.Views
                 var history = await _transactionService
                     .GetEquipmentHistoryAsync(equipment.EquipmentID);
 
-                foreach (var item in history)
-                    item.ModeName = LanguageService.T(item.ModeName);
 
                 using var form = CreateDialog(
                     $"History - {equipment.Name}", 720, 460);
