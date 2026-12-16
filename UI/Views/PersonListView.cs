@@ -480,7 +480,7 @@ namespace UI.Views
                 if (!success)
                 {
                     LocalizedMessageBox.Show(
-                        "The person could not be deleted.",
+                        "This record has active related records and cannot be deleted.",
                         "Delete Failed",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
