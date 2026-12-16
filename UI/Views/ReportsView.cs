@@ -275,6 +275,10 @@ namespace UI.Views
                         break;
                 }
 
+                // Detail is a fixed app text, not database data.
+                foreach (var row in _chartData)
+                    row.Detail = LanguageService.T(row.Detail);
+
                 LanguageService.Apply(this);
                 _chartPanel.Invalidate();
 
