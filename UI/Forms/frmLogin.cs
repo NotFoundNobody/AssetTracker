@@ -4,8 +4,10 @@ using Services.Interfaces;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using UI.Localization;
 
 namespace UI.Forms
 {
@@ -276,6 +278,33 @@ namespace UI.Forms
                 BackColor = Color.FromArgb(214, 221, 235)
             };
 
+            var languageBox = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Size = new Size(150, 30),
+                Font = new Font("Segoe UI", 10F),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+
+            foreach (var language in LanguageService.Supported)
+                languageBox.Items.Add(language.DisplayName);
+
+            languageBox.SelectedIndex =
+                LanguageService.Supported
+                    .ToList()
+                    .FindIndex(l => l.Code == LanguageService.Current.Code);
+
+            languageBox.SelectedIndexChanged += (_, _) =>
+            {
+                if (languageBox.SelectedIndex >= 0)
+                {
+                    LanguageService.SetLanguage(
+                        LanguageService.Supported[languageBox.SelectedIndex].Code,
+                        saveForUser: false);
+                }
+            };
+
+            side.Controls.Add(languageBox);
             side.Controls.Add(card);
             side.Controls.Add(shadow);
             Controls.Add(side);
@@ -283,6 +312,8 @@ namespace UI.Forms
 
             void Place()
             {
+                languageBox.Location = new Point(
+                    side.ClientSize.Width - languageBox.Width - 24, 20);
                 CenterCard(side, card);
                 shadow.Location = new Point(
                     card.Location.X + 10, card.Location.Y + 12);
@@ -370,6 +401,9 @@ namespace UI.Forms
 
                 Program.UserData = result;
                 _messageLabel.Text = string.Empty;
+
+                // Apply this user's own saved language.
+                LanguageService.LoadForCurrentUser();
 
                 // First login with the seed password must change it.
                 if (CurrentUserContext.MustChangePassword)
