@@ -280,6 +280,9 @@ namespace UI.Forms
             AddNavigation(navPanel, "reports", "Reports", "◷",
                 ShowReports);
 
+            AddNavigation(navPanel, "profile", "My profile", "☺",
+                ShowProfile);
+
             AddNavigation(navPanel, "settings", "Settings", "⚙",
                 ShowSettings);
 
@@ -294,12 +297,15 @@ namespace UI.Forms
                 CurrentUserContext.Has("User.View");
             _navButtons["reports"].Visible =
                 CurrentUserContext.Has("Report.View");
-            // Settings holds the own profile and password,
-            // so every signed-in user can open it. Sensitive
-            // actions inside stay permission gated.
+            _navButtons["profile"].Visible =
+                CurrentUserContext.Has("Profile.View");
+
+            // Settings is infrastructure only.
             _navButtons["settings"].Visible =
-                CurrentUserContext.Has("Profile.View") ||
-                CurrentUserContext.Has("System.Settings");
+                CurrentUserContext.Has("System.Settings") ||
+                CurrentUserContext.Has("System.Backup") ||
+                CurrentUserContext.Has("System.Restore") ||
+                CurrentUserContext.Has("System.AuditLog");
 
             var footerPanel = new Panel
             {
@@ -695,9 +701,17 @@ namespace UI.Forms
             ShowView(new ReportsView());
         }
 
+        private void ShowProfile()
+        {
+            SetPage("My profile", "Your info and password");
+            SetActiveNavigation("profile");
+
+            ShowView(new ProfileView());
+        }
+
         private void ShowSettings()
         {
-            SetPage("Settings", "Backup, logs, and account");
+            SetPage("Settings", "Backup, logs, and language");
             SetActiveNavigation("settings");
 
             ShowView(new SettingsView());
