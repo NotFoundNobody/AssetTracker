@@ -997,8 +997,13 @@ namespace UI.Forms
                 _chartDetailLabel.BringToFront();
                 _trendCard.Resize += (_, _) =>
                 {
+                    // Opposite side from the card title.
                     _chartRangeCombo.Location = new Point(
-                        Math.Max(20, _trendCard.ClientSize.Width - 135), 14);
+                        LanguageService.IsRightToLeft
+                            ? 17
+                            : Math.Max(20,
+                                _trendCard.ClientSize.Width - 135),
+                        14);
                     _chartDetailLabel.Location = new Point(20,
                         Math.Max(70, _trendCard.ClientSize.Height - 24));
                 };
