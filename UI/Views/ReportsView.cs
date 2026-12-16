@@ -367,7 +367,7 @@ namespace UI.Views
                             {
                                 Equipment = t.EquipmentName,
                                 Person = t.PersonName,
-                                Mode = t.ModeName,
+                                Mode = LanguageService.T(t.ModeName),
                                 Date = LanguageService.FormatDate(
                                     t.DateCreate),
                                 t.Description
@@ -504,7 +504,7 @@ namespace UI.Views
                             {
                                 Equipment = t.EquipmentName,
                                 Person = t.PersonName,
-                                Mode = t.ModeName,
+                                Mode = LanguageService.T(t.ModeName),
                                 Date = LanguageService.FormatDate(
                                     t.DateCreate),
                                 t.Description
@@ -564,7 +564,7 @@ namespace UI.Views
                         _grid.DataSource = history
                             .Select(t => new
                             {
-                                t.ModeName,
+                                ModeName = LanguageService.T(t.ModeName),
                                 t.EquipmentName,
                                 t.PersonName,
                                 t.Description,
