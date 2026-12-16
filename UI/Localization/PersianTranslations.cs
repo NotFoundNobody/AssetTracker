@@ -17,6 +17,7 @@ namespace UI.Localization
             ["Users & Roles"] = "کاربران و نقش‌ها",
             ["Users"] = "کاربران",
             ["Roles"] = "نقش‌ها",
+            ["Print Handover Form"] = "چاپ فرم تعهدنامه تحویل",
             ["Handover Form"] = "فرم تعهدنامه تحویل",
             ["Please select a person first."] = "ابتدا یک شخص را انتخاب کنید.",
             ["Could not print the handover form."] = "چاپ فرم تعهدنامه ممکن نشد.",
