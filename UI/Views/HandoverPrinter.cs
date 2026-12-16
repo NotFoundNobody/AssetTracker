@@ -14,7 +14,8 @@ namespace UI.Views
         public static void Print(
             IWin32Window owner,
             PersonDto person,
-            List<EquipmentDto> assets)
+            List<EquipmentDto> assets,
+            string? note = null)
         {
             try
             {
@@ -102,6 +103,16 @@ namespace UI.Views
                         g.DrawString(intro, bodyFont, ink,
                             introRect, side);
                         y += 86;
+
+                        if (!string.IsNullOrWhiteSpace(note))
+                        {
+                            g.DrawString(
+                                (fa ? "توضیحات: " : "Note: ") + note,
+                                bodyFont, ink,
+                                new RectangleF(area.Left, y,
+                                    area.Width, 40), side);
+                            y += 44;
+                        }
                     }
 
                     string[] headers = fa
