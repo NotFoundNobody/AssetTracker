@@ -53,61 +53,6 @@ namespace UI.Views
                 Height = 48
             };
 
-            var languagePanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 86,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false
-            };
-
-            var languageLabel = new Label
-            {
-                Text = "Display language",
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                AutoSize = true
-            };
-
-            var languageBox = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Width = 220,
-                Font = new Font("Segoe UI", 11)
-            };
-
-            foreach (var language in LanguageService.Supported)
-                languageBox.Items.Add(language.DisplayName);
-
-            languageBox.SelectedIndex =
-                LanguageService.Supported
-                    .ToList()
-                    .FindIndex(l => l.Code == LanguageService.Current.Code);
-
-            languageBox.SelectedIndexChanged += (_, _) =>
-            {
-                if (languageBox.SelectedIndex >= 0 &&
-                    LanguageService.Supported[languageBox.SelectedIndex].Code
-                        != LanguageService.Current.Code)
-                {
-                    LanguageService.SetLanguage(
-                        LanguageService.Supported[languageBox.SelectedIndex].Code,
-                        saveForUser: true);
-                }
-            };
-
-            var languageNote = new Label
-            {
-                Text = "Language is saved for your user only, outside the database.",
-                Font = new Font("Segoe UI", 9),
-                ForeColor = Color.FromArgb(124, 135, 153),
-                AutoSize = true
-            };
-
-            languagePanel.Controls.AddRange(new Control[]
-            {
-                languageLabel, languageBox, languageNote
-            });
-
             var buttons = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -180,7 +125,6 @@ namespace UI.Views
             Controls.Add(_statusLabel);
             Controls.Add(logTitle);
             Controls.Add(buttons);
-            Controls.Add(languagePanel);
             Controls.Add(info);
             Controls.Add(title);
 
