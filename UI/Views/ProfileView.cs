@@ -113,10 +113,12 @@ namespace UI.Views
                 AutoSize = true
             };
 
-            form.Height = 340;
+            form.Height = 430;
             form.Controls.AddRange(new Control[]
             {
-                _firstBox, _lastBox, _phoneBox,
+                CreateFieldLabel("First name"), _firstBox,
+                CreateFieldLabel("Last name"), _lastBox,
+                CreateFieldLabel("Cell phone"), _phoneBox,
                 saveButton, passwordButton,
                 languageLabel, languageBox, languageNote
             });
@@ -136,6 +138,18 @@ namespace UI.Views
             Controls.Add(title);
 
             Load += async (_, _) => await LoadAsync();
+        }
+
+        private static Label CreateFieldLabel(string text)
+        {
+            return new Label
+            {
+                Text = text,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                ForeColor = Color.FromArgb(45, 55, 72),
+                AutoSize = true,
+                Margin = new Padding(0, 6, 0, 4)
+            };
         }
 
         private static TextBox CreateBox(string placeholder, bool canEdit)
