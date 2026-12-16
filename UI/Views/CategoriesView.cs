@@ -206,12 +206,12 @@ namespace UI.Views
                 _typesGrid.DataSource = await _service.GetTypesAsync();
                 _statusesGrid.DataSource =
                     await _service.GetStatusesAsync();
-                _statusLabel.Text = "Categories loaded.";
+                _statusLabel.Text = LanguageService.T("Categories loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load categories");
-                _statusLabel.Text = "Failed to load categories.";
+                _statusLabel.Text = LanguageService.T("Failed to load categories.");
             }
         }
 
