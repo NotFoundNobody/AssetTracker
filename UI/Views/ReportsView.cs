@@ -290,7 +290,10 @@ namespace UI.Views
                                 e.Name,
                                 e.TypeName,
                                 e.HolderName,
-                                e.AssignedAt
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
                             })
                             .ToList();
                         break;
