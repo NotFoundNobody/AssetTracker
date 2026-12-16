@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace UI.Localization
 {
@@ -311,6 +311,22 @@ namespace UI.Localization
             ["Maintenance"] = "تعمیر و نگهداری",
             ["Retired"] = "از رده خارج",
             ["None available"] = "موجود نیست",
+            ["Database file was not found."] = "فایل دیتابیس پیدا نشد.",
+            ["Person registered"] = "شخص ثبت شد",
+            ["Asset registered"] = "تجهیز ثبت شد",
+            ["Open assets"] = "باز کردن تجهیزات",
+            ["Open people"] = "باز کردن اشخاص",
+            ["↑  +{0} this month"] = "↑  +{0} در این ماه",
+            ["↑  +{0} transactions this month"] = "↑  +{0} تراکنش در این ماه",
+            ["Total person: 0"] = "مجموع اشخاص: 0",
+            ["Total assets: 0"] = "مجموع تجهیزات: 0",
+            ["Database: {0}"] = "دیتابیس: {0}",
+            ["This record has active related records and cannot be deleted."] = "این رکورد وابستگی فعال دارد و قابل حذف نیست.",
+            ["National code is not valid (10 digits)."] = "کد ملی معتبر نیست (۱۰ رقم).",
+            ["Cell phone is not valid (11 digits, starts with 09)."] = "شماره موبایل معتبر نیست (۱۱ رقم، با 09 شروع شود).",
+            ["First name and last name are required."] = "نام و نام خانوادگی الزامی است.",
+            ["A person with this national code already exists."] = "شخصی با این کد ملی قبلاً ثبت شده است.",
+            ["A person with this cell phone already exists."] = "شخصی با این شماره موبایل قبلاً ثبت شده است.",
         };
     }
 }
