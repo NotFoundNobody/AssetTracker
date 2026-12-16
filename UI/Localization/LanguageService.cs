@@ -91,21 +91,25 @@ namespace UI.Localization
             if (Current.Translations.TryGetValue(text, out string? exact))
                 return exact;
 
-            // Dynamic texts: translate known prefixes/suffixes.
+            // Dynamic texts: {0} may sit anywhere in the template.
             foreach (var pair in Current.Translations)
             {
-                if (pair.Key.EndsWith("{0}") &&
-                    text.StartsWith(pair.Key[..^3]))
-                {
-                    return pair.Value.Replace(
-                        "{0}", text[(pair.Key.Length - 3)..]);
-                }
+                int marker = pair.Key.IndexOf("{0}");
+                if (marker < 0)
+                    continue;
 
-                if (pair.Key.StartsWith("{0}") &&
-                    text.EndsWith(pair.Key[3..]))
+                string prefix = pair.Key[..marker];
+                string suffix = pair.Key[(marker + 3)..];
+
+                if (text.Length >= prefix.Length + suffix.Length &&
+                    text.StartsWith(prefix) &&
+                    text.EndsWith(suffix))
                 {
-                    return pair.Value.Replace(
-                        "{0}", text[..^(pair.Key.Length - 3)]);
+                    string value = text.Substring(
+                        prefix.Length,
+                        text.Length - prefix.Length - suffix.Length);
+
+                    return pair.Value.Replace("{0}", value);
                 }
             }
 
