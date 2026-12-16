@@ -127,9 +127,17 @@ namespace UI.Views
                 "Refresh Log View", Color.FromArgb(100, 116, 139));
 
             backupButton.Visible =
+                CurrentUserContext.Has("System.Backup") ||
                 CurrentUserContext.Has("System.Settings");
             restoreButton.Visible =
+                CurrentUserContext.Has("System.Restore") ||
                 CurrentUserContext.Has("System.Settings");
+            logsButton.Visible =
+                CurrentUserContext.Has("System.AuditLog");
+            refreshLogButton.Visible =
+                CurrentUserContext.Has("System.AuditLog");
+            passwordButton.Visible =
+                CurrentUserContext.Has("Profile.ChangePassword");
 
             backupButton.Click += (_, _) => Backup();
             restoreButton.Click += (_, _) => Restore();
@@ -143,7 +151,11 @@ namespace UI.Views
                 passwordButton, refreshLogButton
             });
 
+            var profilePanel = BuildProfilePanel();
+
             var logTitle = new Label
+            {
+                Visible = CurrentUserContext.Has("System.AuditLog"),
             {
                 Text = "Recent activity (audit log)",
                 Font = new Font("Segoe UI", 13, FontStyle.Bold),
@@ -154,6 +166,7 @@ namespace UI.Views
 
             _logBox = new TextBox
             {
+                Visible = CurrentUserContext.Has("System.AuditLog"),
                 Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
@@ -172,6 +185,7 @@ namespace UI.Views
             };
 
             Controls.Add(_logBox);
+            Controls.Add(profilePanel);
             Controls.Add(_statusLabel);
             Controls.Add(logTitle);
             Controls.Add(buttons);
@@ -180,6 +194,92 @@ namespace UI.Views
             Controls.Add(title);
 
             Load += (_, _) => LoadRecentLog();
+        }
+
+        private Panel BuildProfilePanel()
+        {
+            var panel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 150,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                Visible = CurrentUserContext.Has("Profile.View")
+            };
+
+            var title = new Label
+            {
+                Text = "My profile",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                AutoSize = true
+            };
+
+            var firstBox = new TextBox { Width = 220 };
+            var lastBox = new TextBox { Width = 220 };
+            var phoneBox = new TextBox { Width = 220 };
+            firstBox.PlaceholderText = "First name";
+            lastBox.PlaceholderText = "Last name";
+            phoneBox.PlaceholderText = "Cell phone";
+
+            bool canEdit = CurrentUserContext.Has("Profile.Edit");
+            firstBox.ReadOnly = !canEdit;
+            lastBox.ReadOnly = !canEdit;
+            phoneBox.ReadOnly = !canEdit;
+
+            var saveButton = CreateButton(
+                "Save Profile", Color.FromArgb(55, 100, 190));
+            saveButton.Visible = canEdit;
+
+            saveButton.Click += async (_, _) =>
+            {
+                try
+                {
+                    var service = Program.ServiceProvider
+                        .GetRequiredService<IUserService>();
+
+                    var result = await service.UpdateOwnProfileAsync(
+                        firstBox.Text, lastBox.Text, phoneBox.Text);
+
+                    _statusLabel.Text = result.Success
+                        ? LanguageService.T("Profile saved.")
+                        : LanguageService.T(result.Error ?? "Save failed.");
+                }
+                catch (Exception ex)
+                {
+                    Program.LogException(ex, "Save profile");
+                    _statusLabel.Text = LanguageService.T(
+                        "Saving profile failed. Check the Logs folder.");
+                }
+            };
+
+            panel.Controls.AddRange(new Control[]
+            {
+                title, firstBox, lastBox, phoneBox, saveButton
+            });
+
+            Load += async (_, _) =>
+            {
+                try
+                {
+                    var service = Program.ServiceProvider
+                        .GetRequiredService<IUserService>();
+
+                    var profile = await service.GetOwnProfileAsync();
+
+                    if (profile != null)
+                    {
+                        firstBox.Text = profile.FirstName;
+                        lastBox.Text = profile.LastName;
+                        phoneBox.Text = profile.CellPhone;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Program.LogException(ex, "Load profile");
+                }
+            };
+
+            return panel;
         }
 
         private Button CreateButton(string text, Color color)
