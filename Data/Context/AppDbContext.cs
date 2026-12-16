@@ -1,5 +1,4 @@
-﻿using AssetTracker.Core.Entities;
-using Core.Entities;
+﻿using Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace AssetTracker.Data
