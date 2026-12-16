@@ -19,7 +19,7 @@ namespace UI.Localization
             ["Roles"] = "نقش‌ها",
             ["Reports"] = "گزارشات",
             ["Your info and password"] = "اطلاعات و رمز عبور شما",
-            ["Backup, logs, and language"] = "پشتیبان، لاگ‌ها و زبان",
+            ["Backup, logs, and infrastructure"] = "پشتیبان، لاگ‌ها و زیرساخت",
             ["Loading profile failed. Check the Logs folder."] = "بارگذاری پروفایل ناموفق بود. پوشه لاگ‌ها را بررسی کنید.",
             ["My profile"] = "پروفایل من",
             ["Save Profile"] = "ذخیره پروفایل",
