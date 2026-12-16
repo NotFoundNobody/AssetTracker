@@ -30,9 +30,11 @@ namespace UI.Views
                     var cells = new List<string>();
                     foreach (DataGridViewColumn column in grid.Columns)
                         if (column.Visible)
-                            cells.Add(
-                                row.Cells[column.Index].Value?
-                                    .ToString() ?? string.Empty);
+                            cells.Add(column.Name == "Row"
+                                ? (rows.Count + 1).ToString()
+                                : row.Cells[column.Index]
+                                      .FormattedValue?.ToString()
+                                  ?? string.Empty);
 
                     rows.Add(cells.ToArray());
                 }
