@@ -36,7 +36,7 @@ namespace UI.Forms
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             BackColor = Color.FromArgb(24, 35, 57);
-            Font = new Font("Segoe UI", 10F);
+            Font = new Font(AppFont.Name, 10F);
             KeyPreview = true;
 
             // Login always starts in the default language;
@@ -96,7 +96,7 @@ namespace UI.Forms
                 Text = "AT",
                 Size = new Size(72, 72),
                 Location = new Point(56, 92),
-                Font = new Font("Segoe UI", 24F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 24F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = Primary,
                 TextAlign = ContentAlignment.MiddleCenter
@@ -107,7 +107,7 @@ namespace UI.Forms
                 Text = "AssetTracker",
                 Location = new Point(54, 190),
                 Size = new Size(300, 44),
-                Font = new Font("Segoe UI", 26F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 26F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = Color.Transparent
             };
@@ -117,7 +117,7 @@ namespace UI.Forms
                 Text = "Equipment, people, assignment,\nand returns - in one place.",
                 Location = new Point(56, 246),
                 Size = new Size(310, 58),
-                Font = new Font("Segoe UI", 11F),
+                Font = new Font(AppFont.Name, 11F),
                 ForeColor = Color.FromArgb(174, 188, 214),
                 BackColor = Color.Transparent
             };
@@ -130,7 +130,7 @@ namespace UI.Forms
                     "\u2713   Roles, permissions, and reports",
                 Location = new Point(56, 340),
                 Size = new Size(320, 120),
-                Font = new Font("Segoe UI", 10.5F),
+                Font = new Font(AppFont.Name, 10.5F),
                 ForeColor = Color.FromArgb(203, 215, 238),
                 BackColor = Color.Transparent
             };
@@ -174,7 +174,7 @@ namespace UI.Forms
                 Text = "Welcome back",
                 Location = new Point(42, 38),
                 Size = new Size(336, 38),
-                Font = new Font("Segoe UI", 21F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 21F, FontStyle.Bold),
                 ForeColor = Ink
             };
 
@@ -183,7 +183,7 @@ namespace UI.Forms
                 Text = "Sign in to your workspace",
                 Location = new Point(43, 80),
                 Size = new Size(336, 24),
-                Font = new Font("Segoe UI", 10.5F),
+                Font = new Font(AppFont.Name, 10.5F),
                 ForeColor = Muted
             };
 
@@ -201,7 +201,7 @@ namespace UI.Forms
                 Text = "Show password",
                 Location = new Point(42, 282),
                 Size = new Size(160, 24),
-                Font = new Font("Segoe UI", 9.5F),
+                Font = new Font(AppFont.Name, 9.5F),
                 ForeColor = Muted,
                 Cursor = Cursors.Hand
             };
@@ -213,7 +213,7 @@ namespace UI.Forms
             {
                 Location = new Point(42, 312),
                 Size = new Size(336, 24),
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(204, 62, 62)
             };
 
@@ -225,7 +225,7 @@ namespace UI.Forms
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Primary,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 11F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -271,7 +271,7 @@ namespace UI.Forms
                 Text = "AssetTracker 1.0",
                 Location = new Point(42, 426),
                 Size = new Size(336, 20),
-                Font = new Font("Segoe UI", 8.5F),
+                Font = new Font(AppFont.Name, 8.5F),
                 ForeColor = Muted,
                 TextAlign = ContentAlignment.MiddleCenter
             };
@@ -295,7 +295,7 @@ namespace UI.Forms
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Size = new Size(150, 30),
-                Font = new Font("Segoe UI", 10F),
+                Font = new Font(AppFont.Name, 10F),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
@@ -363,7 +363,7 @@ namespace UI.Forms
                 Text = text,
                 Location = new Point(42, top),
                 Size = new Size(336, 22),
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9.5F, FontStyle.Bold),
                 ForeColor = Ink
             };
         }
@@ -374,7 +374,7 @@ namespace UI.Forms
             {
                 Location = new Point(42, top),
                 Size = new Size(336, 38),
-                Font = new Font("Segoe UI", 11F),
+                Font = new Font(AppFont.Name, 11F),
                 BorderStyle = BorderStyle.FixedSingle
             };
         }
