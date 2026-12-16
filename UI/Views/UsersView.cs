@@ -251,12 +251,12 @@ namespace UI.Views
             {
                 _usersGrid.DataSource = await _userService.GetUsersAsync();
                 _rolesGrid.DataSource = await _userService.GetRolesAsync();
-                _statusLabel.Text = "Users and roles loaded.";
+                _statusLabel.Text = LanguageService.T("Users and roles loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load users");
-                _statusLabel.Text = "Failed to load users.";
+                _statusLabel.Text = LanguageService.T("Failed to load users.");
             }
         }
 
