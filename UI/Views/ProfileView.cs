@@ -1,8 +1,9 @@
-using Core.Models;
+﻿using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Services.Interfaces;
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using UI.Localization;
 
@@ -69,10 +70,55 @@ namespace UI.Views
                 CurrentUserContext.Has("Profile.ChangePassword");
             passwordButton.Click += (_, _) => ChangePassword();
 
+            var languageLabel = new Label
+            {
+                Text = "Display language",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                AutoSize = true,
+                Margin = new Padding(0, 14, 0, 6)
+            };
+
+            var languageBox = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Width = 220,
+                Font = new Font("Segoe UI", 11)
+            };
+
+            foreach (var language in LanguageService.Supported)
+                languageBox.Items.Add(language.DisplayName);
+
+            languageBox.SelectedIndex =
+                LanguageService.Supported
+                    .ToList()
+                    .FindIndex(l => l.Code == LanguageService.Current.Code);
+
+            languageBox.SelectedIndexChanged += (_, _) =>
+            {
+                if (languageBox.SelectedIndex >= 0 &&
+                    LanguageService.Supported[languageBox.SelectedIndex].Code
+                        != LanguageService.Current.Code)
+                {
+                    LanguageService.SetLanguage(
+                        LanguageService.Supported[languageBox.SelectedIndex].Code,
+                        saveForUser: true);
+                }
+            };
+
+            var languageNote = new Label
+            {
+                Text = "Language is saved for your user only, outside the database.",
+                Font = new Font("Segoe UI", 9),
+                ForeColor = Color.FromArgb(124, 135, 153),
+                AutoSize = true
+            };
+
+            form.Height = 340;
             form.Controls.AddRange(new Control[]
             {
                 _firstBox, _lastBox, _phoneBox,
-                saveButton, passwordButton
+                saveButton, passwordButton,
+                languageLabel, languageBox, languageNote
             });
 
             _statusLabel = new Label
