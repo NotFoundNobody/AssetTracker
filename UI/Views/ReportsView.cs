@@ -265,6 +265,7 @@ namespace UI.Views
                         break;
                 }
 
+                LanguageService.Apply(this);
                 _chartPanel.Invalidate();
 
                 _statusLabel.Text =
@@ -294,14 +295,14 @@ namespace UI.Views
                     new SolidBrush(Color.FromArgb(124, 135, 153));
 
                 graphics.DrawString(
-                    "Chart", titleFont, inkBrush, 16, 10);
+                    LanguageService.T("Chart"), titleFont, inkBrush, 16, 10);
 
                 var data = _chartData.Take(8).ToList();
 
                 if (data.Count == 0)
                 {
                     graphics.DrawString(
-                        "No data to chart yet.",
+                        LanguageService.T("No data to chart yet."),
                         labelFont, mutedBrush, 16, 48);
                     return;
                 }
@@ -356,9 +357,10 @@ namespace UI.Views
                         x + (barWidth - valueSize.Width) / 2,
                         y - 20);
 
-                    string label = data[i].Name.Length > 14
-                        ? data[i].Name.Substring(0, 13) + "..."
-                        : data[i].Name;
+                    string name = LanguageService.T(data[i].Name);
+                    string label = name.Length > 14
+                        ? name.Substring(0, 13) + "..."
+                        : name;
 
                     var labelSize = graphics.MeasureString(
                         label, labelFont);
