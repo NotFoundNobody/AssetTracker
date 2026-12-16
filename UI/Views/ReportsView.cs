@@ -579,6 +579,24 @@ namespace UI.Views
                 foreach (var row in _chartData)
                     row.Detail = LanguageService.T(row.Detail);
 
+                // Row number first, always.
+                if (!_grid.Columns.Contains("Row"))
+                {
+                    _grid.Columns.Insert(0,
+                        new DataGridViewTextBoxColumn
+                        {
+                            Name = "Row",
+                            HeaderText = "Row",
+                            Width = 55,
+                            ReadOnly = true
+                        });
+                }
+
+                int rowNumber = 1;
+
+                foreach (DataGridViewRow gridRow in _grid.Rows)
+                    gridRow.Cells["Row"].Value = rowNumber++;
+
                 LanguageService.Apply(this);
                 _chartPanel.Invalidate();
 
