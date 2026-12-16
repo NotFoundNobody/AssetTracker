@@ -496,8 +496,9 @@ namespace UI.Views
                         HandoverPrinter.Print(
                             form, item.Person,
                             new List<EquipmentDto> { asset },
-                            descriptionBox.Text,
-                            LanguageService.T(
+                            descriptionBox.Text +
+                            " | " + LanguageService.T("Condition") +
+                            ": " + LanguageService.T(
                                 conditionCombo.Text));
                     }
                     catch (Exception ex)
@@ -560,8 +561,9 @@ namespace UI.Views
                         var result = await _transactionService.AssignAsync(
                             equipment.EquipmentID,
                             item.Person.PersonID.Value,
-                            descriptionBox.Text,
-                            LanguageService.T(
+                            descriptionBox.Text +
+                            " | " + LanguageService.T("Condition") +
+                            ": " + LanguageService.T(
                                 conditionCombo.Text));
 
                         if (!result.Success)
