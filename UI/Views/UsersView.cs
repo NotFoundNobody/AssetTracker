@@ -591,8 +591,6 @@ namespace UI.Views
                 };
 
                 panel.Controls.Add(saveButton);
-                panel.Controls.Add(languageCombo);
-                panel.Controls.Add(FieldLabel("Language"));
                 panel.Controls.Add(roleCombo);
                 panel.Controls.Add(FieldLabel("Role"));
                 form.Controls.Add(panel);
