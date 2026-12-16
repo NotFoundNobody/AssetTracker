@@ -72,13 +72,27 @@ namespace Services
                         "First name and last name are required.");
                 }
 
-                if (!IsValidNationalCode(personDto.NationaleCode))
+                // Legacy codes stay editable: only a changed
+                // national code must pass the checksum.
+                bool codeUnchanged = isEdit &&
+                    await context.Persons.IgnoreQueryFilters().AnyAsync(x =>
+                        x.PersonID == personDto.PersonID &&
+                        x.NationaleCode == personDto.NationaleCode);
+
+                if (!codeUnchanged &&
+                    !IsValidNationalCode(personDto.NationaleCode))
                 {
                     return ServiceResult.Fail(
                         "National code is not valid (10 digits).");
                 }
 
-                if (!IsValidCellPhone(personDto.CellPhone))
+                bool phoneUnchanged = isEdit &&
+                    await context.Persons.IgnoreQueryFilters().AnyAsync(x =>
+                        x.PersonID == personDto.PersonID &&
+                        x.CellPhone == personDto.CellPhone);
+
+                if (!phoneUnchanged &&
+                    !IsValidCellPhone(personDto.CellPhone))
                 {
                     return ServiceResult.Fail(
                         "Cell phone is not valid (11 digits, starts with 09).");
