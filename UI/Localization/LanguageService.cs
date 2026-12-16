@@ -127,7 +127,9 @@ namespace UI.Localization
                     form.RightToLeft = IsRightToLeft
                         ? RightToLeft.Yes
                         : RightToLeft.No;
-                    form.RightToLeftLayout = IsRightToLeft;
+                    // RightToLeftLayout recreates the form handle
+                    // and crashes the custom shell; controls get
+                    // RightToLeft individually instead.
                     form.Text = TranslateKeepingOriginal(form, form.Text);
                 }
 
