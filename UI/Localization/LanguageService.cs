@@ -32,7 +32,6 @@ namespace UI.Localization
                     PersianTranslations.Table)
             };
 
-        private static bool _installed;
         private static bool _applying;
 
         public static LanguageDefinition Current { get; private set; } =
@@ -245,34 +244,6 @@ namespace UI.Localization
         {
             foreach (Form form in Application.OpenForms)
                 Apply(form);
-        }
-
-        // Translate every form (including dialogs) as it opens.
-        public static void Install()
-        {
-            if (_installed)
-                return;
-
-            _installed = true;
-            Application.AddMessageFilter(new ShowWindowFilter());
-        }
-
-        private sealed class ShowWindowFilter : IMessageFilter
-        {
-            private const int WmShowWindow = 0x0018;
-
-            public bool PreFilterMessage(ref Message message)
-            {
-                if (message.Msg == WmShowWindow &&
-                    message.WParam != IntPtr.Zero &&
-                    Control.FromHandle(message.HWnd) is Form form)
-                {
-                    // Let the form finish building first.
-                    form.BeginInvoke(() => Apply(form));
-                }
-
-                return false;
-            }
         }
 
         // ---- Per-user preference, outside the database ----
