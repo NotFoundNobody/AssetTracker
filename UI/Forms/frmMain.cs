@@ -611,8 +611,8 @@ namespace UI.Forms
 
         private void SetPage(string title, string subtitle)
         {
-            _pageTitle.Text = title;
-            _pageSubtitle.Text = subtitle;
+            _pageTitle.Text = LanguageService.T(title);
+            _pageSubtitle.Text = LanguageService.T(subtitle);
         }
 
         private void ShowDashboard()
