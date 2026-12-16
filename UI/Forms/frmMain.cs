@@ -34,6 +34,7 @@ namespace UI.Forms
             Color.FromArgb(124, 135, 153);
 
         private Panel _contentHost = null!;
+        private TableLayoutPanel _root = null!;
         private Label _pageTitle = null!;
         private Label _pageSubtitle = null!;
 
@@ -54,6 +55,11 @@ namespace UI.Forms
 
             BuildShell();
             LanguageService.Apply(this);
+
+            // The shell columns are already swapped for Persian;
+            // mirroring the root again would flip it back to LTR.
+            _root.RightToLeft = RightToLeft.No;
+
             ShowDashboard();
         }
 
@@ -69,8 +75,9 @@ namespace UI.Forms
             DoubleBuffered = true;
             KeyPreview = true;
 
-            var root = new TableLayoutPanel
+            var root = _root = new TableLayoutPanel
             {
+                Name = "ShellRoot",
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
