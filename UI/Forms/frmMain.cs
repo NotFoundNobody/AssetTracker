@@ -61,6 +61,41 @@ namespace UI.Forms
             _root.RightToLeft = RightToLeft.No;
 
             ShowDashboard();
+            StartIdleWatch();
+        }
+
+        private System.Windows.Forms.Timer? _idleTimer;
+        private DateTime _lastActivity = DateTime.Now;
+
+        // Lock the session after 15 idle minutes.
+        private void StartIdleWatch()
+        {
+            try
+            {
+                _idleTimer = new System.Windows.Forms.Timer
+                {
+                    Interval = 30000
+                };
+
+                _idleTimer.Tick += (_, _) =>
+                {
+                    if ((DateTime.Now - _lastActivity).TotalMinutes < 15)
+                        return;
+
+                    _idleTimer?.Stop();
+                    Program.UserData = null;
+                    CurrentUserContext.Clear();
+                    Close();
+                };
+
+                MouseMove += (_, _) => _lastActivity = DateTime.Now;
+                KeyDown += (_, _) => _lastActivity = DateTime.Now;
+                _idleTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Start idle watch");
+            }
         }
 
         private void BuildShell()
