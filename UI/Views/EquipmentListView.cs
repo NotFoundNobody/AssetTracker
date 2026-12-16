@@ -426,7 +426,7 @@ namespace UI.Views
                 }
 
                 using var form = CreateDialog(
-                    $"Assign {equipment.Name}", 520, 340);
+                    $"Assign {equipment.Name}", 520, 430);
 
                 var personCombo = new ComboBox
                 {
