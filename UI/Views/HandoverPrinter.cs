@@ -15,7 +15,8 @@ namespace UI.Views
             IWin32Window owner,
             PersonDto person,
             List<EquipmentDto> assets,
-            string? note = null)
+            string? note = null,
+            string? condition = null)
         {
             try
             {
@@ -158,7 +159,7 @@ namespace UI.Views
                             asset.EquipmentAssetNumber.ToString(),
                             asset.Name,
                             asset.TypeName,
-                            asset.StatusName,
+                            condition ?? asset.StatusName,
                             asset.AssignedAt == null
                                 ? string.Empty
                                 : LanguageService.FormatDate(
