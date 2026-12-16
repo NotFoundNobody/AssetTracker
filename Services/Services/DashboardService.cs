@@ -19,10 +19,10 @@ namespace Services
         // Status names are seeded in phase 1 (Available, Assigned, Maintenance, Retired).
         // Matching is keyword based so existing custom names still count correctly.
         private static readonly string[] AssignedKeywords =
-            { "assign", "in use", "checked out" };
+            { "assign", "in use", "checked out", "تحویل" };
 
         private static readonly string[] AvailableKeywords =
-            { "avail", "ready", "in stock" };
+            { "avail", "ready", "in stock", "موجود" };
 
         public async Task<DashboardDto> GetDashboardAsync(
             CancellationToken cancellationToken = default)
