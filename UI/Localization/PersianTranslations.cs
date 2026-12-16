@@ -364,6 +364,16 @@ namespace UI.Localization
             ["IsActive"] = "فعال",
             ["PermissionCount"] = "تعداد دسترسی",
             ["AccessSummary"] = "دسترسی‌ها",
+            ["Laptop"] = "لپ‌تاپ",
+            ["Desktop"] = "کامپیوتر رومیزی",
+            ["Monitor"] = "مانیتور",
+            ["Printer"] = "چاپگر",
+            ["Network"] = "شبکه",
+            ["Phone"] = "تلفن",
+            ["Admin"] = "مدیر سیستم",
+            ["Operator"] = "اپراتور",
+            ["Viewer"] = "مشاهده‌گر",
+            ["System Administrator"] = "مدیر سیستم",
         };
     }
 }
