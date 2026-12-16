@@ -111,6 +111,18 @@ namespace UI.Localization
             return text;
         }
 
+        // Jalali date in Persian, ISO date otherwise.
+        public static string FormatDate(DateTime date)
+        {
+            if (Current.Code != "fa")
+                return date.ToString("yyyy-MM-dd");
+
+            var calendar = new PersianCalendar();
+            return $"{calendar.GetYear(date)}/" +
+                   $"{calendar.GetMonth(date):00}/" +
+                   $"{calendar.GetDayOfMonth(date):00}";
+        }
+
         // The loop itself: every control, grid header, and
         // combo item under the root gets translated + direction.
         public static void Apply(Control root)
@@ -127,9 +139,10 @@ namespace UI.Localization
                     form.RightToLeft = IsRightToLeft
                         ? RightToLeft.Yes
                         : RightToLeft.No;
-                    // RightToLeftLayout recreates the form handle
-                    // and crashes the custom shell; controls get
-                    // RightToLeft individually instead.
+                    // Mirror only before the handle exists;
+                    // recreating a live handle crashes the shell.
+                    if (!form.IsHandleCreated)
+                        form.RightToLeftLayout = IsRightToLeft;
                     form.Text = TranslateKeepingOriginal(form, form.Text);
                 }
 
