@@ -224,6 +224,7 @@ public static class SeedData
                 continue;
 
             target.Name = rename.Value;
+            target.Description = StatusDescription(rename.Value);
 
             foreach (var duplicate in rows.Where(x => x != target))
             {
@@ -257,7 +258,8 @@ public static class SeedData
                 await context.EquipmentStatuses.AddAsync(new EquipmentStatus
                 {
                     EquipmentStatusID = Guid.CreateVersion7(),
-                    Name = name
+                    Name = name,
+                    Description = StatusDescription(name)
                 });
             }
         }
@@ -294,6 +296,7 @@ public static class SeedData
                 continue;
 
             target.Name = rename.Value;
+            target.Description = TypeDescription(rename.Value);
 
             foreach (var duplicate in rows.Where(x => x != target))
             {
@@ -322,6 +325,7 @@ public static class SeedData
                 {
                     EquipmentTypeID = Guid.CreateVersion7(),
                     Name = name,
+                    Description = TypeDescription(name),
                     DateCreate = DateTime.Now,
                     IsDeleted = false
                 });
@@ -344,6 +348,43 @@ public static class SeedData
 
         await context.SaveChangesAsync();
     }
+
+    private static string StatusDescription(string name) => name switch
+    {
+        "موجود" => "آماده تحویل به کاربر",
+        "تحویل‌شده" => "در اختیار کاربر است",
+        "در تعمیر" => "برای تعمیر ارسال شده است",
+        "از رده خارج" => "دیگر قابل استفاده نیست",
+        "آسیب‌دیده" => "دچار آسیب شده است",
+        "امحا شده" => "از چرخه دارایی خارج و امحا شده است",
+        "در حال استفاده" => "هم‌اکنون در حال استفاده است",
+        "گم‌شده" => "محل تجهیز مشخص نیست",
+        "مفقود" => "تجهیز پیدا نشده است",
+        "در انتظار امحا" => "منتظر انجام فرایند امحا است",
+        "رزرو شده" => "برای استفاده بعدی رزرو شده است",
+        "در حال تعمیر" => "تعمیر آن در حال انجام است",
+        _ => name
+    };
+
+    private static string TypeDescription(string name) => name switch
+    {
+        "اکسس پوینت" => "تجهیز شبکه بی‌سیم",
+        "کامپیوتر رومیزی" => "رایانه رومیزی کاربر",
+        "فایروال" => "تجهیز امنیت شبکه",
+        "تلفن تحت شبکه" => "تلفن VoIP سازمانی",
+        "لپ‌تاپ" => "رایانه قابل حمل کاربر",
+        "مانیتور" => "نمایشگر رایانه",
+        "شبکه" => "تجهیز زیرساخت شبکه",
+        "سایر" => "سایر تجهیزات",
+        "تلفن" => "تلفن سازمانی",
+        "چاپگر" => "چاپگر سازمانی",
+        "روتر" => "مسیریاب شبکه",
+        "اسکنر" => "اسکنر اسناد",
+        "سرور" => "سرور سازمانی",
+        "سوییچ" => "سوییچ شبکه",
+        "یو‌پی‌اس" => "منبع تغذیه بدون وقفه",
+        _ => name
+    };
 
     // Ready-made roles so permissions are usable from day one.
     private static async Task SeedExtraRolesAsync(AppDbContext context)
