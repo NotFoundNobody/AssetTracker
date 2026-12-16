@@ -294,7 +294,11 @@ namespace UI.Forms
                 CurrentUserContext.Has("User.View");
             _navButtons["reports"].Visible =
                 CurrentUserContext.Has("Report.View");
+            // Settings holds the own profile and password,
+            // so every signed-in user can open it. Sensitive
+            // actions inside stay permission gated.
             _navButtons["settings"].Visible =
+                CurrentUserContext.Has("Profile.View") ||
                 CurrentUserContext.Has("System.Settings");
 
             var footerPanel = new Panel
