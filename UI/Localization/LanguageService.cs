@@ -34,6 +34,7 @@ namespace UI.Localization
             };
 
         private static bool _applying;
+        private static readonly HashSet<DataGridView> _hookedGrids = new();
 
         public static LanguageDefinition Current { get; private set; } =
             Languages[DefaultCode];
@@ -185,6 +186,20 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
+                // The loop also runs on table data at display
+                // time: known values (seeded statuses, types,
+                // modes, roles) show in the user's language,
+                // while the database keeps its own values.
+                if (_hookedGrids.Add(grid))
+                {
+                    grid.Disposed += (_, _) => _hookedGrids.Remove(grid);
+                    grid.CellFormatting += (_, e) =>
+                    {
+                        if (e.Value is string text)
+                            e.Value = T(text);
+                    };
+                }
+
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
                     string original =
