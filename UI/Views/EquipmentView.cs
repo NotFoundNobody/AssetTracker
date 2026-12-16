@@ -1,4 +1,5 @@
-using Core.DTO;
+﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using System;
 using System.Drawing;
@@ -178,7 +179,7 @@ namespace UI.Views
             {
                 Program.LogException(ex, "Equipment form lookups");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Could not load types and statuses.",
                     "Error",
                     MessageBoxButtons.OK,
@@ -194,7 +195,7 @@ namespace UI.Views
 
                 if (string.IsNullOrWhiteSpace(name))
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please enter the equipment name.",
                         "Validation",
                         MessageBoxButtons.OK,
@@ -210,7 +211,7 @@ namespace UI.Views
                 if (!string.IsNullOrWhiteSpace(assetNumberText) &&
                     !long.TryParse(assetNumberText, out assetNumber))
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Asset number must be a number.",
                         "Validation",
                         MessageBoxButtons.OK,
@@ -223,7 +224,7 @@ namespace UI.Views
                 if (_typeComboBox.SelectedValue is not Guid typeId ||
                     _statusComboBox.SelectedValue is not Guid statusId)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please select type and status.",
                         "Validation",
                         MessageBoxButtons.OK,
@@ -250,7 +251,7 @@ namespace UI.Views
 
                 if (!result.Success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         result.Error ?? "Operation failed.",
                         "Operation Failed",
                         MessageBoxButtons.OK,
@@ -264,7 +265,7 @@ namespace UI.Views
             {
                 Program.LogException(ex, "Save equipment");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Could not save the equipment. Check the Logs folder.",
                     "Error",
                     MessageBoxButtons.OK,
