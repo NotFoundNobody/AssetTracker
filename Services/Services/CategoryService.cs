@@ -19,7 +19,7 @@ namespace Services
     {
         // The assign/return flow depends on these two names.
         private static readonly string[] ProtectedStatuses =
-            { "Available", "Assigned" };
+            { "Available", "Assigned", "موجود", "تحویل‌شده" };
 
         public async Task<List<CategoryItemDto>> GetTypesAsync(
             CancellationToken cancellationToken = default)
