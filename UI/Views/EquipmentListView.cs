@@ -439,6 +439,20 @@ namespace UI.Views
                         .ToList()
                 };
 
+                var conditionCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font(AppFont.Name, 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                conditionCombo.Items.AddRange(new object[]
+                {
+                    "Healthy", "Damaged", "Needs Repair",
+                    "Worn", "Incomplete"
+                });
+                conditionCombo.SelectedIndex = 0;
+
                 var descriptionBox = new TextBox
                 {
                     Dock = DockStyle.Top,
@@ -482,7 +496,9 @@ namespace UI.Views
                         HandoverPrinter.Print(
                             form, item.Person,
                             new List<EquipmentDto> { asset },
-                            descriptionBox.Text);
+                            descriptionBox.Text,
+                            LanguageService.T(
+                                conditionCombo.Text));
                     }
                     catch (Exception ex)
                     {
@@ -502,6 +518,14 @@ namespace UI.Views
                 panel.Controls.Add(assignButton);
                 panel.Controls.Add(printButton);
                 panel.Controls.Add(descriptionBox);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Condition",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(conditionCombo);
                 panel.Controls.Add(new Label
                 {
                     Text = "Note",
@@ -536,7 +560,9 @@ namespace UI.Views
                         var result = await _transactionService.AssignAsync(
                             equipment.EquipmentID,
                             item.Person.PersonID.Value,
-                            descriptionBox.Text);
+                            descriptionBox.Text,
+                            LanguageService.T(
+                                conditionCombo.Text));
 
                         if (!result.Success)
                         {
