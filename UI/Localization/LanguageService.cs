@@ -209,6 +209,21 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
+                // Every date cell follows the user language,
+                // always with 24-hour time.
+                if (grid.Tag as string != "date-format")
+                {
+                    grid.Tag = "date-format";
+                    grid.CellFormatting += (_, e) =>
+                    {
+                        if (e.Value is DateTime date)
+                        {
+                            e.Value = FormatDate(date);
+                            e.FormattingApplied = true;
+                        }
+                    };
+                }
+
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
                     string original =
