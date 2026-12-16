@@ -159,7 +159,10 @@ namespace UI.Views
                             asset.EquipmentAssetNumber.ToString(),
                             asset.Name,
                             asset.TypeName,
-                            condition ?? asset.StatusName,
+                            condition ??
+                            (string.IsNullOrWhiteSpace(asset.Condition)
+                                ? LanguageService.T("Healthy")
+                                : asset.Condition),
                             asset.AssignedAt == null
                                 ? string.Empty
                                 : LanguageService.FormatDate(
