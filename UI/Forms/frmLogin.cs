@@ -19,6 +19,7 @@ namespace UI.Forms
         private readonly Button _loginButton;
         private readonly Label _messageLabel;
         private readonly ProgressBar _progress;
+        private bool _languagePicked;
 
         private static readonly Color Primary = Color.FromArgb(65, 100, 232);
         private static readonly Color Ink = Color.FromArgb(38, 49, 70);
@@ -300,6 +301,7 @@ namespace UI.Forms
                     LanguageService.Supported[languageBox.SelectedIndex].Code
                         != LanguageService.Current.Code)
                 {
+                    _languagePicked = true;
                     LanguageService.SetLanguage(
                         LanguageService.Supported[languageBox.SelectedIndex].Code,
                         saveForUser: false);
@@ -404,13 +406,24 @@ namespace UI.Forms
                 Program.UserData = result;
                 _messageLabel.Text = string.Empty;
 
-                // Apply this user's own saved language.
-                LanguageService.LoadForCurrentUser();
+                // Per-user language: an explicit pick on this
+                // screen is saved for the user; otherwise the
+                // user's saved language is loaded.
+                if (_languagePicked)
+                {
+                    LanguageService.SetLanguage(
+                        LanguageService.Current.Code, saveForUser: true);
+                }
+                else
+                {
+                    LanguageService.LoadForCurrentUser();
+                }
 
                 // First login with the seed password must change it.
                 if (CurrentUserContext.MustChangePassword)
                 {
                     using var changeForm = new UI.Views.ChangePasswordForm();
+                    LanguageService.Apply(changeForm);
                     changeForm.ShowDialog(this);
 
                     if (!changeForm.PasswordChanged)
@@ -427,6 +440,7 @@ namespace UI.Forms
 
                 using (var mainForm = new frmMain())
                 {
+                    LanguageService.Apply(mainForm);
                     mainForm.ShowDialog();
                 }
 
