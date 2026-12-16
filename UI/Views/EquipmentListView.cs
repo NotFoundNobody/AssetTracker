@@ -272,12 +272,12 @@ namespace UI.Views
                     await _equipmentService.GetEquipmentListAsync();
 
                 ApplySearch();
-                _statusLabel.Text = "Assets loaded.";
+                _statusLabel.Text = LanguageService.T("Assets loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load assets");
-                _statusLabel.Text = "Failed to load assets.";
+                _statusLabel.Text = LanguageService.T("Failed to load assets.");
 
                 LocalizedMessageBox.Show(
                     "Could not load assets. Check the Logs folder.",
