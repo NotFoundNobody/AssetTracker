@@ -26,29 +26,28 @@ namespace UI
             try
             {
                 var assembly = Assembly.GetExecutingAssembly();
-                string? resource = assembly
+                foreach (string resource in assembly
                     .GetManifestResourceNames()
-                    .FirstOrDefault(n =>
+                    .Where(n =>
                         n.EndsWith(".ttf",
                             StringComparison.OrdinalIgnoreCase) ||
                         n.EndsWith(".otf",
-                            StringComparison.OrdinalIgnoreCase));
+                            StringComparison.OrdinalIgnoreCase)))
+                {
+                    using Stream? stream =
+                        assembly.GetManifestResourceStream(resource);
 
-                if (resource == null)
-                    return collection;
+                    if (stream == null)
+                        continue;
 
-                using Stream? stream =
-                    assembly.GetManifestResourceStream(resource);
+                    byte[] data = new byte[stream.Length];
+                    stream.ReadExactly(data);
 
-                if (stream == null)
-                    return collection;
-
-                byte[] data = new byte[stream.Length];
-                stream.ReadExactly(data);
-
-                IntPtr pointer = Marshal.AllocCoTaskMem(data.Length);
-                Marshal.Copy(data, 0, pointer, data.Length);
-                collection.AddMemoryFont(pointer, data.Length);
+                    IntPtr pointer =
+                        Marshal.AllocCoTaskMem(data.Length);
+                    Marshal.Copy(data, 0, pointer, data.Length);
+                    collection.AddMemoryFont(pointer, data.Length);
+                }
             }
             catch (Exception ex)
             {
