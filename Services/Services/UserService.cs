@@ -31,13 +31,14 @@ namespace Services
                     .OrderBy(u => u.Username)
                     .ToListAsync(cancellationToken);
 
-                // The super admin is hidden from everyone else.
-                if (CurrentUserContext.Username != "admin")
-                {
-                    users = users
-                        .Where(u => u.Username != "admin")
-                        .ToList();
-                }
+                // Hide the super admin from others, and hide
+                // your own account from yourself.
+                users = users
+                    .Where(u =>
+                        u.UserID != CurrentUserContext.UserID &&
+                        (CurrentUserContext.Username == "admin" ||
+                         u.Username != "admin"))
+                    .ToList();
 
                 return users.Select(u =>
                 {
@@ -220,10 +221,10 @@ namespace Services
                         "The super admin account cannot be changed.");
                 }
 
-                if (userId == CurrentUserContext.UserID && !isActive)
+                if (userId == CurrentUserContext.UserID)
                 {
                     return ServiceResult.Fail(
-                        "You cannot deactivate your own account.");
+                        "You cannot activate or deactivate your own account.");
                 }
 
                 var user = await context.Users.FirstOrDefaultAsync(
