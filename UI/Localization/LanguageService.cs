@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -33,6 +34,7 @@ namespace UI.Localization
             };
 
         private static bool _applying;
+        private static readonly HashSet<DataGridView> _hookedGrids = new();
 
         public static LanguageDefinition Current { get; private set; } =
             Languages[DefaultCode];
@@ -58,8 +60,25 @@ namespace UI.Localization
             if (saveForUser)
                 SaveForCurrentUser(Current.Code);
 
+            ApplyCulture();
             ApplyToAllOpenForms();
             LanguageChanged?.Invoke(null, EventArgs.Empty);
+        }
+
+        // Persian UI uses the Persian (Jalali) calendar.
+        private static void ApplyCulture()
+        {
+            try
+            {
+                var culture = new CultureInfo(
+                    Current.Code == "fa" ? "fa-IR" : "en-US");
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = culture;
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Apply culture");
+            }
         }
 
         // Load the signed-in user's saved language, if any.
@@ -71,6 +90,7 @@ namespace UI.Localization
                 ? Languages[code!.Trim()]
                 : Languages[DefaultCode];
 
+            ApplyCulture();
             ApplyToAllOpenForms();
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
@@ -165,6 +185,28 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
+                // Known values (status, type, mode) translate in
+                // cells too; unknown text (names) stays as-is.
+                if (_hookedGrids.Add(grid))
+                {
+                    grid.CellFormatting += (_, e) =>
+                    {
+                        if (e.Value is string text)
+                            e.Value = T(text);
+                        else if (e.Value is bool flag)
+                            e.Value = T(flag ? "Yes" : "No");
+                        else if (e.Value is DateTime date &&
+                                 Current.Code == "fa")
+                        {
+                            var calendar = new PersianCalendar();
+                            e.Value =
+                                $"{calendar.GetYear(date)}/" +
+                                $"{calendar.GetMonth(date):00}/" +
+                                $"{calendar.GetDayOfMonth(date):00}";
+                        }
+                    };
+                }
+
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
                     string original =
@@ -248,9 +290,9 @@ namespace UI.Localization
 
         // ---- Per-user preference, outside the database ----
 
-        private static string? PreferencePath()
+        private static string? PreferencePath(string? username = null)
         {
-            string username = Core.Models.CurrentUserContext.Username;
+            username ??= Core.Models.CurrentUserContext.Username;
 
             if (string.IsNullOrWhiteSpace(username))
                 return null;
@@ -268,11 +310,27 @@ namespace UI.Localization
             return Path.Combine(folder, hash + ".json");
         }
 
-        private static void SaveForCurrentUser(string code)
+        // Admins can set another user's language at creation/edit.
+        public static void SaveForUsername(string username, string? code)
+        {
+            if (IsSupported(code))
+                SavePreference(username, code!.Trim());
+        }
+
+        public static string GetForUsername(string username)
+        {
+            string? code = ReadPreference(username);
+            return IsSupported(code) ? code!.Trim() : DefaultCode;
+        }
+
+        private static void SaveForCurrentUser(string code) =>
+            SavePreference(null, code);
+
+        private static void SavePreference(string? username, string code)
         {
             try
             {
-                string? path = PreferencePath();
+                string? path = PreferencePath(username);
                 if (path == null)
                     return;
 
@@ -291,11 +349,14 @@ namespace UI.Localization
             }
         }
 
-        private static string? ReadForCurrentUser()
+        private static string? ReadForCurrentUser() =>
+            ReadPreference(null);
+
+        private static string? ReadPreference(string? username)
         {
             try
             {
-                string? path = PreferencePath();
+                string? path = PreferencePath(username);
 
                 if (path == null || !File.Exists(path))
                     return null;
