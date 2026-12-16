@@ -235,6 +235,11 @@ namespace UI.Localization
 
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
+                    // Raw IDs never belong on screen.
+                    if (column.Name.EndsWith("ID") &&
+                        column.Name != "EquipmentAssetNumber")
+                        column.Visible = false;
+
                     string original =
                         column.Tag as string ?? column.HeaderText;
                     column.Tag = original;
