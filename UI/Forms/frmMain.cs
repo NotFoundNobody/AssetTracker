@@ -1969,7 +1969,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    "TOTAL",
+                    LanguageService.T("TOTAL"),
                     new Font("Segoe UI", 7F, FontStyle.Bold),
                     new Rectangle(
                         center.X, center.Y + center.Height / 2 - 1,
@@ -1998,7 +1998,7 @@ namespace UI.Forms
 
                     TextRenderer.DrawText(
                         e.Graphics,
-                        _labels[i],
+                        LanguageService.T(_labels[i]),
                         nameFont,
                         new Rectangle(
                             legendX + 15, rowY,
@@ -2078,7 +2078,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _detail,
+                    LanguageService.T(_detail),
                     new Font("Segoe UI", 7.5F),
                     new Rectangle(18, 18, textWidth, 17),
                     MutedColor,
@@ -2088,7 +2088,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _time,
+                    LanguageService.T(_time),
                     new Font("Segoe UI", 7F),
                     new Rectangle(
                         Width - timeWidth, 3,
