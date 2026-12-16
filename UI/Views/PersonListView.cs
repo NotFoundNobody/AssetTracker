@@ -350,11 +350,11 @@ namespace UI.Views
 
                 ApplySearch();
 
-                _statusLabel.Text = "person loaded successfully.";
+                _statusLabel.Text = LanguageService.T("person loaded successfully.");
             }
             catch (Exception ex)
             {
-                _statusLabel.Text = "Failed to load person.";
+                _statusLabel.Text = LanguageService.T("Failed to load person.");
 
                 LocalizedMessageBox.Show(
                     $"Unable to load person.\n\n{ex.Message}",
@@ -488,7 +488,7 @@ namespace UI.Views
                     return;
                 }
 
-                _statusLabel.Text = "Person deleted successfully.";
+                _statusLabel.Text = LanguageService.T("Person deleted successfully.");
 
                 await LoadDataAsync();
             }
