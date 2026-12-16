@@ -129,6 +129,10 @@ namespace UI.Views
             searchBox.TextChanged += (_, _) =>
             {
                 string term = searchBox.Text.Trim();
+
+                // The current row cannot be hidden; release it first.
+                _grid.CurrentCell = null;
+
                 foreach (DataGridViewRow row in _grid.Rows)
                 {
                     if (row.IsNewRow)
