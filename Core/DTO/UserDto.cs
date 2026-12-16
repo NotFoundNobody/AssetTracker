@@ -24,14 +24,6 @@ namespace Core.DTO
         public string CellPhone { get; set; } = string.Empty;
     }
 
-    public class ProfileDto
-    {
-        public string Username { get; set; } = string.Empty;
-        public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
-        public string CellPhone { get; set; } = string.Empty;
-    }
-
     public class RoleDto
     {
         public Guid RoleID { get; set; }
