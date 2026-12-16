@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -271,14 +272,14 @@ namespace UI.Views
                     await _equipmentService.GetEquipmentListAsync();
 
                 ApplySearch();
-                _statusLabel.Text = "Assets loaded.";
+                _statusLabel.Text = LanguageService.T("Assets loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load assets");
-                _statusLabel.Text = "Failed to load assets.";
+                _statusLabel.Text = LanguageService.T("Failed to load assets.");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Could not load assets. Check the Logs folder.",
                     "Load Error",
                     MessageBoxButtons.OK,
@@ -308,6 +309,7 @@ namespace UI.Views
 
             _grid.DataSource = null;
             _grid.DataSource = filtered.ToList();
+            LanguageService.Apply(this);
 
             _countLabel.Text = $"Total assets: {_equipment.Count}";
             UpdateActionButtons();
@@ -327,6 +329,8 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Fill
                 });
+
+                LanguageService.Apply(form);
 
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
@@ -356,6 +360,8 @@ namespace UI.Views
                         Dock = DockStyle.Fill
                     });
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -377,7 +383,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete {equipment.Name}?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -509,6 +515,8 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -531,7 +539,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Return {equipment.Name} from {equipment.HolderName}?",
                     "Confirm Return",
                     MessageBoxButtons.YesNo,
@@ -568,6 +576,7 @@ namespace UI.Views
                 var history = await _transactionService
                     .GetEquipmentHistoryAsync(equipment.EquipmentID);
 
+
                 using var form = CreateDialog(
                     $"History - {equipment.Name}", 720, 460);
 
@@ -583,6 +592,7 @@ namespace UI.Views
                 };
 
                 form.Controls.Add(grid);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
@@ -616,7 +626,7 @@ namespace UI.Views
             }
             else
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     result.Error ?? "Operation failed.",
                     "Operation Failed",
                     MessageBoxButtons.OK,
@@ -626,7 +636,7 @@ namespace UI.Views
 
         private static void ShowInfo(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text, "AssetTracker",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -634,7 +644,7 @@ namespace UI.Views
 
         private static void ShowError(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text + " Check the Logs folder.",
                 "Error",
                 MessageBoxButtons.OK,

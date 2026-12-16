@@ -1,5 +1,6 @@
 ﻿
 using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +34,7 @@ namespace UI.Forms
             Color.FromArgb(124, 135, 153);
 
         private Panel _contentHost = null!;
+        private TableLayoutPanel _root = null!;
         private Label _pageTitle = null!;
         private Label _pageSubtitle = null!;
 
@@ -52,6 +54,12 @@ namespace UI.Forms
             Controls.Clear();
 
             BuildShell();
+            LanguageService.Apply(this);
+
+            // The shell columns are already swapped for Persian;
+            // mirroring the root again would flip it back to LTR.
+            _root.RightToLeft = RightToLeft.No;
+
             ShowDashboard();
         }
 
@@ -67,8 +75,9 @@ namespace UI.Forms
             DoubleBuffered = true;
             KeyPreview = true;
 
-            var root = new TableLayoutPanel
+            var root = _root = new TableLayoutPanel
             {
+                Name = "ShellRoot",
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
@@ -77,11 +86,21 @@ namespace UI.Forms
                 BackColor = CanvasColor
             };
 
-            root.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Absolute, 252));
-
-            root.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Percent, 100));
+            // Persian shell: sidebar sits on the right.
+            if (LanguageService.IsRightToLeft)
+            {
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Absolute, 252));
+            }
+            else
+            {
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Absolute, 252));
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+            }
 
             root.RowStyles.Add(
                 new RowStyle(SizeType.Percent, 100));
@@ -114,8 +133,16 @@ namespace UI.Forms
 
             mainLayout.Controls.Add(_contentHost, 0, 1);
 
-            root.Controls.Add(sidebar, 0, 0);
-            root.Controls.Add(mainLayout, 1, 0);
+            if (LanguageService.IsRightToLeft)
+            {
+                root.Controls.Add(mainLayout, 0, 0);
+                root.Controls.Add(sidebar, 1, 0);
+            }
+            else
+            {
+                root.Controls.Add(sidebar, 0, 0);
+                root.Controls.Add(mainLayout, 1, 0);
+            }
 
             Controls.Add(root);
 
@@ -609,8 +636,8 @@ namespace UI.Forms
 
         private void SetPage(string title, string subtitle)
         {
-            _pageTitle.Text = title;
-            _pageSubtitle.Text = subtitle;
+            _pageTitle.Text = LanguageService.T(title);
+            _pageSubtitle.Text = LanguageService.T(subtitle);
         }
 
         private void ShowDashboard()
@@ -674,6 +701,7 @@ namespace UI.Forms
 
         private void ShowView(UserControl view)
         {
+            LanguageService.Apply(view);
             try
             {
             _contentHost.SuspendLayout();
@@ -701,7 +729,7 @@ namespace UI.Forms
             {
                 Program.LogException(ex, "Navigation");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "This page could not be opened. Check the Logs folder.",
                     "AssetTracker",
                     MessageBoxButtons.OK,
@@ -711,7 +739,7 @@ namespace UI.Forms
 
         private void Logout()
         {
-            DialogResult answer = MessageBox.Show(
+            DialogResult answer = LocalizedMessageBox.Show(
                 this,
                 "Are you sure you want to sign out?",
                 "Confirm Sign Out",
@@ -807,6 +835,10 @@ namespace UI.Forms
 
             private readonly MetricCard[] _metrics;
             private readonly BarChartPanel _barChart;
+            private readonly ComboBox _chartRangeCombo;
+            private readonly Label _chartDetailLabel;
+            private string[] _monthlyLabels = Array.Empty<string>();
+            private int[] _monthlyValues = Array.Empty<int>();
             private readonly DonutChartPanel _donutChart;
             private readonly Label _rangeLabel;
             private readonly List<ActivityRow> _activityRows = new();
@@ -907,8 +939,51 @@ namespace UI.Forms
 
                 _trendCard = CreateChartCard(
                     "Asset assignments",
-                    "Transactions per month (last 6 months)",
+                    "Transactions per month",
                     _barChart);
+
+                _chartRangeCombo = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Size = new Size(110, 26),
+                    Font = new Font("Segoe UI", 8.5F)
+                };
+                _chartRangeCombo.Items.AddRange(new object[]
+                {
+                    "Last 3 months", "Last 6 months", "Last 12 months"
+                });
+                _chartRangeCombo.SelectedIndex = 1;
+                _chartRangeCombo.SelectedIndexChanged +=
+                    (_, _) => ApplyChartRange();
+
+                _chartDetailLabel = new Label
+                {
+                    Text = "Select a bar to see its value",
+                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    ForeColor = PrimaryColor,
+                    BackColor = Color.White,
+                    Size = new Size(260, 20)
+                };
+
+                _barChart.BarSelected += (_, _) =>
+                {
+                    _chartDetailLabel.Text =
+                        $"{_barChart.SelectedLabel}: " +
+                        LanguageService.T(
+                            $"{_barChart.SelectedValue} transactions");
+                };
+
+                _trendCard.Controls.Add(_chartRangeCombo);
+                _trendCard.Controls.Add(_chartDetailLabel);
+                _chartRangeCombo.BringToFront();
+                _chartDetailLabel.BringToFront();
+                _trendCard.Resize += (_, _) =>
+                {
+                    _chartRangeCombo.Location = new Point(
+                        Math.Max(20, _trendCard.ClientSize.Width - 135), 14);
+                    _chartDetailLabel.Location = new Point(20,
+                        Math.Max(70, _trendCard.ClientSize.Height - 24));
+                };
 
                 _statusCard = CreateChartCard(
                     "Asset status",
@@ -988,14 +1063,12 @@ namespace UI.Forms
                 WireClick(_metrics[2], _onShowAssets);
                 WireClick(_metrics[3], _onManagePeople);
 
-                WireClick(_trendCard, _onShowAssets);
                 WireClick(_statusCard, _onShowAssets);
                 WireClick(_activityCard, _onShowAssets);
 
                 foreach (MetricCard metric in _metrics)
                     metric.Cursor = Cursors.Hand;
 
-                _trendCard.Cursor = Cursors.Hand;
                 _statusCard.Cursor = Cursors.Hand;
                 _activityCard.Cursor = Cursors.Hand;
 
@@ -1003,18 +1076,37 @@ namespace UI.Forms
                 _toolTip.SetToolTip(_metrics[1], "Open assets");
                 _toolTip.SetToolTip(_metrics[2], "Open assets");
                 _toolTip.SetToolTip(_metrics[3], "Open people");
-                _toolTip.SetToolTip(_trendCard, "Open assets");
                 _toolTip.SetToolTip(_statusCard, "Open assets");
                 _toolTip.SetToolTip(_activityCard, "Open assets");
             }
 
             private static void WireClick(Control control, Action action)
             {
+                if (control is ComboBox or Button or TextBox or
+                    DataGridView or BarChartPanel)
+                {
+                    return;
+                }
+
                 control.Cursor = Cursors.Hand;
                 control.Click += (_, _) => action();
 
                 foreach (Control child in control.Controls)
                     WireClick(child, action);
+            }
+
+            private void ApplyChartRange()
+            {
+                int months = _chartRangeCombo.SelectedIndex switch
+                {
+                    0 => 3,
+                    2 => 12,
+                    _ => 6
+                };
+
+                _barChart.SetData(
+                    _monthlyLabels.TakeLast(months).ToArray(),
+                    _monthlyValues.TakeLast(months).ToArray());
             }
 
             private async Task LoadDashboardAsync()
@@ -1056,9 +1148,11 @@ namespace UI.Forms
                             ? $"↑  +{data.PeopleAddedThisMonth} this month"
                             : "No new people this month");
 
-                    _barChart.SetData(
-                        data.MonthlyAssignments.Select(x => x.Label).ToArray(),
-                        data.MonthlyAssignments.Select(x => x.Count).ToArray());
+                    _monthlyLabels = data.MonthlyAssignments
+                        .Select(x => x.Label).ToArray();
+                    _monthlyValues = data.MonthlyAssignments
+                        .Select(x => x.Count).ToArray();
+                    ApplyChartRange();
 
                     var topStatuses = data.StatusDistribution.Take(3).ToList();
                     int otherCount = data.StatusDistribution
@@ -1519,7 +1613,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _caption,
+                    LanguageService.T(_caption),
                     new Font(
                         "Segoe UI", 9.5F,
                         _isActive ? FontStyle.Bold : FontStyle.Regular),
@@ -1678,7 +1772,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _title,
+                    LanguageService.T(_title),
                     new Font("Segoe UI", 9F),
                     new Rectangle(17, 15, Math.Max(75, Width - 82), 27),
                     MutedColor,
@@ -1698,7 +1792,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _change,
+                    LanguageService.T(_change),
                     new Font("Segoe UI", 8F, FontStyle.Bold),
                     new Rectangle(17, 88, Width - 25, 23),
                     _change.StartsWith("↑")
@@ -1719,12 +1813,65 @@ namespace UI.Forms
         {
             private string[] _labels = Array.Empty<string>();
             private int[] _values = Array.Empty<int>();
+            private int _selectedIndex = -1;
+            private int _hoverIndex = -1;
+
+            public event EventHandler? BarSelected;
+            public string SelectedLabel =>
+                _selectedIndex >= 0 ? _labels[_selectedIndex] : string.Empty;
+            public int SelectedValue =>
+                _selectedIndex >= 0 ? _values[_selectedIndex] : 0;
 
             public void SetData(string[] labels, int[] values)
             {
                 _labels = labels;
                 _values = values;
+                _selectedIndex = -1;
                 Invalidate();
+            }
+
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+
+                if (_values.Length == 0)
+                    return;
+
+                float step = (Width - 50) / (float)_values.Length;
+                int index = (int)((e.X - 38) / step);
+                index = index < 0 || index >= _values.Length ? -1 : index;
+
+                if (index != _hoverIndex)
+                {
+                    _hoverIndex = index;
+                    Cursor = index >= 0 ? Cursors.Hand : Cursors.Default;
+                    Invalidate();
+                }
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                _hoverIndex = -1;
+                Invalidate();
+            }
+
+            protected override void OnMouseClick(MouseEventArgs e)
+            {
+                base.OnMouseClick(e);
+
+                if (_values.Length == 0)
+                    return;
+
+                float step = (Width - 50) / (float)_values.Length;
+                int index = (int)((e.X - 38) / step);
+
+                if (index < 0 || index >= _values.Length)
+                    return;
+
+                _selectedIndex = index;
+                Invalidate();
+                BarSelected?.Invoke(this, EventArgs.Empty);
             }
 
             public BarChartPanel()
@@ -1814,10 +1961,21 @@ namespace UI.Forms
                     using var barPath = CreateRoundedPath(
                         barBounds, Math.Min(7, barWidth / 2));
 
+                    bool selected = i == _selectedIndex;
+                    bool hovered = i == _hoverIndex;
+
                     using var gradient = new LinearGradientBrush(
                         barBounds,
-                        Color.FromArgb(103, 131, 250),
-                        Color.FromArgb(65, 96, 225),
+                        selected
+                            ? Color.FromArgb(245, 158, 11)
+                            : hovered
+                                ? Color.FromArgb(129, 154, 252)
+                                : Color.FromArgb(103, 131, 250),
+                        selected
+                            ? Color.FromArgb(217, 119, 6)
+                            : hovered
+                                ? Color.FromArgb(79, 112, 235)
+                                : Color.FromArgb(65, 96, 225),
                         LinearGradientMode.Vertical);
 
                     e.Graphics.FillPath(gradient, barPath);
@@ -1966,7 +2124,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    "TOTAL",
+                    LanguageService.T("TOTAL"),
                     new Font("Segoe UI", 7F, FontStyle.Bold),
                     new Rectangle(
                         center.X, center.Y + center.Height / 2 - 1,
@@ -1995,7 +2153,7 @@ namespace UI.Forms
 
                     TextRenderer.DrawText(
                         e.Graphics,
-                        _labels[i],
+                        LanguageService.T(_labels[i]),
                         nameFont,
                         new Rectangle(
                             legendX + 15, rowY,
@@ -2065,7 +2223,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _title,
+                    LanguageService.T(_title),
                     new Font("Segoe UI", 8.5F, FontStyle.Bold),
                     new Rectangle(18, 0, textWidth, 19),
                     TextColor,
@@ -2075,7 +2233,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _detail,
+                    LanguageService.T(_detail),
                     new Font("Segoe UI", 7.5F),
                     new Rectangle(18, 18, textWidth, 17),
                     MutedColor,
@@ -2085,7 +2243,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _time,
+                    LanguageService.T(_time),
                     new Font("Segoe UI", 7F),
                     new Rectangle(
                         Width - timeWidth, 3,

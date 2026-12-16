@@ -1,4 +1,5 @@
 ﻿using AssetTracker.Data;
+using UI.Localization;
 using Core.Interfaces;
 using Data.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -91,7 +92,7 @@ namespace UI
                 // Startup failed: log it and tell the user, do not crash silently.
                 Program.LogException(ex, "Startup");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "The app could not start.\n" +
                     "Details were written to the Logs folder.\n\n" +
                     ex.Message,

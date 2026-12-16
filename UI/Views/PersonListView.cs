@@ -1,5 +1,6 @@
 ﻿
 using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -272,7 +273,7 @@ namespace UI.Views
 
                 if (person == null)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please select a person first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -310,6 +311,7 @@ namespace UI.Views
                 };
 
                 form.Controls.Add(grid);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
@@ -348,13 +350,13 @@ namespace UI.Views
 
                 ApplySearch();
 
-                _statusLabel.Text = "person loaded successfully.";
+                _statusLabel.Text = LanguageService.T("person loaded successfully.");
             }
             catch (Exception ex)
             {
-                _statusLabel.Text = "Failed to load person.";
+                _statusLabel.Text = LanguageService.T("Failed to load person.");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     $"Unable to load person.\n\n{ex.Message}",
                     "Load Error",
                     MessageBoxButtons.OK,
@@ -408,6 +410,7 @@ namespace UI.Views
             };
 
             form.Controls.Add(view);
+            LanguageService.Apply(form);
             form.ShowDialog(FindForm());
 
             await LoadDataAsync();
@@ -419,7 +422,7 @@ namespace UI.Views
 
             if (person == null)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Please select a person to edit.",
                     "No Selection",
                     MessageBoxButtons.OK,
@@ -436,6 +439,7 @@ namespace UI.Views
             };
 
             form.Controls.Add(view);
+            LanguageService.Apply(form);
             form.ShowDialog(FindForm());
 
             await LoadDataAsync();
@@ -447,7 +451,7 @@ namespace UI.Views
 
             if (person == null)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Please select a person to delete.",
                     "No Selection",
                     MessageBoxButtons.OK,
@@ -458,7 +462,7 @@ namespace UI.Views
 
             string fullName = $"{person.FirstName} {person.LastName}".Trim();
 
-            var confirmation = MessageBox.Show(
+            var confirmation = LocalizedMessageBox.Show(
                 $"Are you sure you want to delete {fullName}?",
                 "Confirm Deletion",
                 MessageBoxButtons.YesNo,
@@ -475,8 +479,8 @@ namespace UI.Views
 
                 if (!success)
                 {
-                    MessageBox.Show(
-                        "The person could not be deleted.",
+                    LocalizedMessageBox.Show(
+                        "This record has active related records and cannot be deleted.",
                         "Delete Failed",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
@@ -484,13 +488,13 @@ namespace UI.Views
                     return;
                 }
 
-                _statusLabel.Text = "Person deleted successfully.";
+                _statusLabel.Text = LanguageService.T("Person deleted successfully.");
 
                 await LoadDataAsync();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     $"Unable to delete the person.\n\n{ex.Message}",
                     "Delete Error",
                     MessageBoxButtons.OK,

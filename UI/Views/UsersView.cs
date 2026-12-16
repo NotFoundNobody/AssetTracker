@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -107,6 +108,8 @@ namespace UI.Views
                 "Assign Role", Color.FromArgb(55, 100, 190));
             var accessButton = CreateButton(
                 "View Access", Color.FromArgb(28, 165, 136));
+            var languageButton = CreateButton(
+                "Set Language", Color.FromArgb(0, 150, 170));
 
             createButton.Visible =
                 CurrentUserContext.Has("User.Create");
@@ -122,11 +125,14 @@ namespace UI.Views
             resetButton.Click += async (_, _) => await ResetPasswordAsync();
             roleButton.Click += async (_, _) => await AssignRoleAsync();
             accessButton.Click += (_, _) => ShowAccess();
+            languageButton.Click += (_, _) => SetUserLanguage();
+            languageButton.Visible =
+                CurrentUserContext.Has("User.Edit");
 
             buttons.Controls.AddRange(new Control[]
             {
                 createButton, toggleButton, resetButton, roleButton,
-                accessButton
+                accessButton, languageButton
             });
 
             panel.Controls.Add(_usersGrid);
@@ -250,12 +256,13 @@ namespace UI.Views
             {
                 _usersGrid.DataSource = await _userService.GetUsersAsync();
                 _rolesGrid.DataSource = await _userService.GetRolesAsync();
-                _statusLabel.Text = "Users and roles loaded.";
+                LanguageService.Apply(this);
+                _statusLabel.Text = LanguageService.T("Users and roles loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load users");
-                _statusLabel.Text = "Failed to load users.";
+                _statusLabel.Text = LanguageService.T("Failed to load users.");
             }
         }
 
@@ -292,6 +299,17 @@ namespace UI.Views
                     DataSource = roles
                 };
 
+                var languageCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font("Segoe UI", 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                languageCombo.Items.AddRange(LanguageService.Supported
+                    .Select(l => l.DisplayName).ToArray());
+                languageCombo.SelectedIndex = 0;
+
                 var saveButton = CreateButton(
                     "Create", Color.FromArgb(39, 174, 96));
                 saveButton.Dock = DockStyle.Bottom;
@@ -304,6 +322,8 @@ namespace UI.Views
                 };
 
                 panel.Controls.Add(saveButton);
+                panel.Controls.Add(languageCombo);
+                panel.Controls.Add(FieldLabel("Language"));
                 panel.Controls.Add(roleCombo);
                 panel.Controls.Add(FieldLabel("Role"));
                 panel.Controls.Add(passwordBox);
@@ -335,6 +355,14 @@ namespace UI.Views
                             passwordBox.Text,
                             role.RoleID);
 
+                        if (result.Success)
+                        {
+                            LanguageService.SaveForUsername(
+                                usernameBox.Text.Trim(),
+                                LanguageService.Supported[
+                                    languageCombo.SelectedIndex].Code);
+                        }
+
                         if (!result.Success)
                         {
                             ShowInfo(result.Error ?? "Create failed.");
@@ -351,12 +379,77 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Create user dialog");
+            }
+        }
+
+        private void SetUserLanguage()
+        {
+            try
+            {
+                var user = SelectedUser();
+                if (user == null)
+                {
+                    ShowInfo("Please select a user first.");
+                    return;
+                }
+
+                using var form = CreateDialog(
+                    $"Set Language - {user.Username}", 420, 260);
+
+                var languageCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font("Segoe UI", 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                languageCombo.Items.AddRange(LanguageService.Supported
+                    .Select(l => l.DisplayName).ToArray());
+
+                string current =
+                    LanguageService.GetForUsername(user.Username);
+                languageCombo.SelectedIndex = Math.Max(0,
+                    LanguageService.Supported
+                        .Select((l, i) => (l, i))
+                        .FirstOrDefault(x => x.l.Code == current).i);
+
+                var saveButton = CreateButton(
+                    "Save", Color.FromArgb(39, 174, 96));
+                saveButton.Dock = DockStyle.Bottom;
+                saveButton.Height = 40;
+                saveButton.Click += (_, _) =>
+                {
+                    LanguageService.SaveForUsername(
+                        user.Username,
+                        LanguageService.Supported[
+                            languageCombo.SelectedIndex].Code);
+                    form.Close();
+                };
+
+                var panel = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    Padding = new Padding(24)
+                };
+                panel.Controls.Add(saveButton);
+                panel.Controls.Add(languageCombo);
+                panel.Controls.Add(FieldLabel("Language"));
+                form.Controls.Add(panel);
+
+                LanguageService.Apply(form);
+                form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Set user language");
             }
         }
 
@@ -382,13 +475,13 @@ namespace UI.Views
                     ScrollBars = ScrollBars.Vertical,
                     Font = new Font("Segoe UI", 11),
                     Text =
-                        $"User: {user.Username}" + Environment.NewLine +
-                        $"Person: {user.PersonName}" + Environment.NewLine +
-                        $"Group / Role: {user.RoleName}" +
+                        LanguageService.T($"User: {user.Username}") + Environment.NewLine +
+                        LanguageService.T($"Person: {user.PersonName}") + Environment.NewLine +
+                        LanguageService.T($"Group / Role: {user.RoleName}") +
                         Environment.NewLine +
-                        $"Active: {user.IsActive}" + Environment.NewLine +
+                        LanguageService.T($"Active: {user.IsActive}") + Environment.NewLine +
                         Environment.NewLine +
-                        $"Permissions ({user.PermissionCount}):" +
+                        LanguageService.T($"Permissions ({user.PermissionCount}):") +
                         Environment.NewLine +
                         user.AccessSummary.Replace(
                             ", ", Environment.NewLine)
@@ -402,6 +495,7 @@ namespace UI.Views
 
                 panel.Controls.Add(text);
                 form.Controls.Add(panel);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
@@ -519,6 +613,8 @@ namespace UI.Views
                     form.Close();
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -557,7 +653,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete role '{role.Name}'?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -643,6 +739,8 @@ namespace UI.Views
                     form.Close();
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -711,6 +809,8 @@ namespace UI.Views
             form.Controls.Add(panel);
             form.AcceptButton = okButton;
 
+            LanguageService.Apply(form);
+
             return form.ShowDialog(FindForm()) == DialogResult.OK
                 ? box.Text
                 : null;
@@ -741,6 +841,8 @@ namespace UI.Views
             form.Controls.Add(panel);
             form.AcceptButton = okButton;
 
+            LanguageService.Apply(form);
+
             return form.ShowDialog(FindForm()) == DialogResult.OK
                 ? box.Text
                 : null;
@@ -758,7 +860,7 @@ namespace UI.Views
 
         private static void ShowInfo(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text, "AssetTracker",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

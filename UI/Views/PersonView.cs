@@ -1,5 +1,6 @@
 ﻿
 using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using System;
 using System.Drawing;
@@ -234,7 +235,7 @@ namespace UI.Views
                 return;
             }
 
-            var confirmation = MessageBox.Show(
+            var confirmation = LocalizedMessageBox.Show(
                 _isEditMode
                     ? "Are you sure you want to save these changes?"
                     : "Are you sure you want to add this person?",
@@ -267,7 +268,7 @@ namespace UI.Views
 
                 if (!validation.Success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         validation.Error ?? "Validation failed.",
                         "Validation",
                         MessageBoxButtons.OK,
@@ -289,7 +290,7 @@ namespace UI.Views
 
                 if (!success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         _isEditMode
                             ? "Unable to update the person."
                             : "Unable to add the person.",
@@ -300,7 +301,7 @@ namespace UI.Views
                     return;
                 }
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     _isEditMode
                         ? "Person updated successfully."
                         : "Person added successfully.",
@@ -312,7 +313,7 @@ namespace UI.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     $"An error occurred while saving the person.\n\n{ex.Message}",
                     "Error",
                     MessageBoxButtons.OK,
@@ -330,7 +331,7 @@ namespace UI.Views
 
         private void ShowValidationMessage(string message)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 message,
                 "Validation",
                 MessageBoxButtons.OK,

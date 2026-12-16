@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -192,7 +193,7 @@ namespace UI.Views
         {
             try
             {
-                _statusLabel.Text = "Running report...";
+                _statusLabel.Text = LanguageService.T("Running report...");
                 _grid.DataSource = null;
 
                 switch (_reportCombo.SelectedIndex)
@@ -260,19 +261,30 @@ namespace UI.Views
                             .OrderByDescending(r => r.Count)
                             .ToList();
 
-                        _grid.DataSource = history;
+                        _grid.DataSource = history
+                            .Select(t => new
+                            {
+                                t.ModeName,
+                                t.EquipmentName,
+                                t.PersonName,
+                                t.Description,
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate)
+                            })
+                            .ToList();
                         break;
                 }
 
+                LanguageService.Apply(this);
                 _chartPanel.Invalidate();
 
                 _statusLabel.Text =
-                    $"Report ready. Rows: {_grid.Rows.Count}";
+                    LanguageService.T($"Report ready. Rows: {_grid.Rows.Count}");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Run report");
-                _statusLabel.Text = "Report failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Report failed. Check the Logs folder.");
             }
         }
 
@@ -293,14 +305,14 @@ namespace UI.Views
                     new SolidBrush(Color.FromArgb(124, 135, 153));
 
                 graphics.DrawString(
-                    "Chart", titleFont, inkBrush, 16, 10);
+                    LanguageService.T("Chart"), titleFont, inkBrush, 16, 10);
 
                 var data = _chartData.Take(8).ToList();
 
                 if (data.Count == 0)
                 {
                     graphics.DrawString(
-                        "No data to chart yet.",
+                        LanguageService.T("No data to chart yet."),
                         labelFont, mutedBrush, 16, 48);
                     return;
                 }
@@ -355,9 +367,10 @@ namespace UI.Views
                         x + (barWidth - valueSize.Width) / 2,
                         y - 20);
 
-                    string label = data[i].Name.Length > 14
-                        ? data[i].Name.Substring(0, 13) + "..."
-                        : data[i].Name;
+                    string name = LanguageService.T(data[i].Name);
+                    string label = name.Length > 14
+                        ? name.Substring(0, 13) + "..."
+                        : name;
 
                     var labelSize = graphics.MeasureString(
                         label, labelFont);
@@ -380,7 +393,7 @@ namespace UI.Views
             {
                 if (_grid.Rows.Count == 0)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Run a report first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -415,7 +428,7 @@ namespace UI.Views
             {
                 if (_grid.Rows.Count == 0)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Run a report first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -460,7 +473,7 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Export report");
-                _statusLabel.Text = "Export failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Export failed. Check the Logs folder.");
             }
         }
 

@@ -1,4 +1,5 @@
-using Core.Entities;
+﻿using Core.Entities;
+using UI.Localization;
 using System;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -51,7 +52,7 @@ namespace UI
             {
                 LogException(exception, source);
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Something went wrong, but the app will keep running.\n" +
                     "Details were written to the Logs folder.",
                     "AssetTracker",

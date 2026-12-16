@@ -66,7 +66,7 @@ namespace Services
 
                 var mode = await GetModeAsync("Assign", cancellationToken);
                 var assignedStatus = await GetStatusAsync(
-                    "Assigned", cancellationToken);
+                    "تحویل‌شده", cancellationToken);
 
                 if (mode == null || assignedStatus == null)
                 {
@@ -143,7 +143,7 @@ namespace Services
 
                 var mode = await GetModeAsync("Return", cancellationToken);
                 var availableStatus = await GetStatusAsync(
-                    "Available", cancellationToken);
+                    "موجود", cancellationToken);
 
                 if (mode == null || availableStatus == null)
                 {

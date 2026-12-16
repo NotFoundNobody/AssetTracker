@@ -267,17 +267,17 @@ namespace Services
                 if (equipment == null)
                     return ServiceResult.Fail("Equipment was not found.");
 
-                // Do not delete an asset that is still with someone.
-                var latest = await context.Transactions
-                    .Include(t => t.TransactionMode)
-                    .Where(t => t.EquipmentID == equipmentId)
-                    .OrderByDescending(t => t.DateCreate)
-                    .FirstOrDefaultAsync(cancellationToken);
+                // Delete only when every related record is deleted.
+                bool hasActiveTransaction = await context.Transactions
+                    .IgnoreQueryFilters()
+                    .AnyAsync(
+                        t => t.EquipmentID == equipmentId && !t.IsDeleted,
+                        cancellationToken);
 
-                if (latest != null && IsAssignMode(latest.TransactionMode.Name))
+                if (hasActiveTransaction)
                 {
                     return ServiceResult.Fail(
-                        "This equipment is still assigned. Return it first.");
+                        "This record has active related records and cannot be deleted.");
                 }
 
                 equipment.IsDeleted = true;

@@ -19,10 +19,10 @@ namespace Services
         // Status names are seeded in phase 1 (Available, Assigned, Maintenance, Retired).
         // Matching is keyword based so existing custom names still count correctly.
         private static readonly string[] AssignedKeywords =
-            { "assign", "in use", "checked out" };
+            { "assign", "in use", "checked out", "تحویل" };
 
         private static readonly string[] AvailableKeywords =
-            { "avail", "ready", "in stock" };
+            { "avail", "ready", "in stock", "موجود" };
 
         public async Task<DashboardDto> GetDashboardAsync(
             CancellationToken cancellationToken = default)
@@ -31,7 +31,7 @@ namespace Services
             {
             var now = DateTime.Now;
             var monthStart = new DateTime(now.Year, now.Month, 1);
-            var chartStart = monthStart.AddMonths(-5);
+            var chartStart = monthStart.AddMonths(-11);
 
             // Equipment status distribution drives the donut chart and the
             // assigned/available counters, so it is loaded once.
@@ -86,7 +86,7 @@ namespace Services
 
             var months = new List<MonthlyActivityDto>();
 
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 12; i++)
             {
                 var month = chartStart.AddMonths(i);
 

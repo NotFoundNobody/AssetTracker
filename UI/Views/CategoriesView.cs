@@ -1,8 +1,10 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Linq;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -205,12 +207,13 @@ namespace UI.Views
                 _typesGrid.DataSource = await _service.GetTypesAsync();
                 _statusesGrid.DataSource =
                     await _service.GetStatusesAsync();
-                _statusLabel.Text = "Categories loaded.";
+                LanguageService.Apply(this);
+                _statusLabel.Text = LanguageService.T("Categories loaded.");
             }
             catch (Exception ex)
             {
                 Program.LogException(ex, "Load categories");
-                _statusLabel.Text = "Failed to load categories.";
+                _statusLabel.Text = LanguageService.T("Failed to load categories.");
             }
         }
 
@@ -308,7 +311,7 @@ namespace UI.Views
 
                         if (!result.Success)
                         {
-                            MessageBox.Show(
+                            LocalizedMessageBox.Show(
                                 result.Error ?? "Operation failed.",
                                 "AssetTracker",
                                 MessageBoxButtons.OK,
@@ -327,6 +330,8 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -343,7 +348,7 @@ namespace UI.Views
             {
                 if (item == null)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please select an item first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -351,7 +356,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete '{item.Name}'?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -366,7 +371,7 @@ namespace UI.Views
 
                 if (!result.Success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         result.Error ?? "Delete failed.",
                         "AssetTracker",
                         MessageBoxButtons.OK,

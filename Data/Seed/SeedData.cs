@@ -190,31 +190,134 @@ public static class SeedData
         }
     }
 
-    // Standard names the dashboard and assign/return flow rely on.
+    // Lookup names are stored in Persian in the database.
     private static async Task SeedLookupsAsync(AppDbContext context)
     {
-        string[] statusNames =
-            { "Available", "Assigned", "Maintenance", "Retired" };
+        var statusRenames = new Dictionary<string, string>
+        {
+            ["Available"] = "موجود",
+            ["Assigned"] = "تحویل‌شده",
+            ["Maintenance"] = "در تعمیر",
+            ["Retired"] = "از رده خارج",
+            ["Damaged"] = "آسیب‌دیده",
+            ["Disposed"] = "امحا شده",
+            ["In Use"] = "در حال استفاده",
+            ["Lost"] = "گم‌شده",
+            ["Missing"] = "مفقود",
+            ["Pending Disposal"] = "در انتظار امحا",
+            ["Reserved"] = "رزرو شده",
+            ["Under Repair"] = "در حال تعمیر"
+        };
 
-        foreach (string name in statusNames)
+        // Rename English rows, merging duplicates into the
+        // Persian row and repointing equipment/transactions.
+        foreach (var rename in statusRenames)
+        {
+            var rows = await context.EquipmentStatuses
+                .Where(x => x.Name == rename.Key || x.Name == rename.Value)
+                .ToListAsync();
+
+            var target = rows.FirstOrDefault(x => x.Name == rename.Value)
+                ?? rows.FirstOrDefault();
+
+            if (target == null)
+                continue;
+
+            target.Name = rename.Value;
+            target.Description = StatusDescription(rename.Value);
+
+            foreach (var duplicate in rows.Where(x => x != target))
+            {
+                var equipments = await context.Equipments
+                    .IgnoreQueryFilters()
+                    .Where(e => e.EquipmentStatusID ==
+                                duplicate.EquipmentStatusID)
+                    .ToListAsync();
+
+                foreach (var equipment in equipments)
+                    equipment.EquipmentStatusID = target.EquipmentStatusID;
+
+                var transactions = await context.Transactions
+                    .IgnoreQueryFilters()
+                    .Where(t => t.EquipmentStatusID ==
+                                duplicate.EquipmentStatusID)
+                    .ToListAsync();
+
+                foreach (var transaction in transactions)
+                    transaction.EquipmentStatusID = target.EquipmentStatusID;
+
+                context.EquipmentStatuses.Remove(duplicate);
+            }
+        }
+
+        foreach (string name in new[]
+                 { "موجود", "تحویل‌شده", "در تعمیر", "از رده خارج" })
         {
             if (!await context.EquipmentStatuses.AnyAsync(x => x.Name == name))
             {
                 await context.EquipmentStatuses.AddAsync(new EquipmentStatus
                 {
                     EquipmentStatusID = Guid.CreateVersion7(),
-                    Name = name
+                    Name = name,
+                    Description = StatusDescription(name)
                 });
             }
         }
 
-        string[] typeNames =
+        var typeRenames = new Dictionary<string, string>
         {
-            "Laptop", "Desktop", "Monitor", "Printer",
-            "Network", "Phone", "Other"
+            ["Access Point"] = "اکسس پوینت",
+            ["Desktop"] = "کامپیوتر رومیزی",
+            ["Firewall"] = "فایروال",
+            ["IP Phone"] = "تلفن تحت شبکه",
+            ["Laptop"] = "لپ‌تاپ",
+            ["Monitor"] = "مانیتور",
+            ["Network"] = "شبکه",
+            ["Other"] = "سایر",
+            ["Phone"] = "تلفن",
+            ["Printer"] = "چاپگر",
+            ["Router"] = "روتر",
+            ["Scanner"] = "اسکنر",
+            ["Server"] = "سرور",
+            ["Switch"] = "سوییچ",
+            ["UPS"] = "یو‌پی‌اس"
         };
 
-        foreach (string name in typeNames)
+        foreach (var rename in typeRenames)
+        {
+            var rows = await context.EquipmentTypes
+                .Where(x => x.Name == rename.Key || x.Name == rename.Value)
+                .ToListAsync();
+
+            var target = rows.FirstOrDefault(x => x.Name == rename.Value)
+                ?? rows.FirstOrDefault();
+
+            if (target == null)
+                continue;
+
+            target.Name = rename.Value;
+            target.Description = TypeDescription(rename.Value);
+
+            foreach (var duplicate in rows.Where(x => x != target))
+            {
+                var equipments = await context.Equipments
+                    .IgnoreQueryFilters()
+                    .Where(e => e.EquipmentTypeID ==
+                                duplicate.EquipmentTypeID)
+                    .ToListAsync();
+
+                foreach (var equipment in equipments)
+                    equipment.EquipmentTypeID = target.EquipmentTypeID;
+
+                context.EquipmentTypes.Remove(duplicate);
+            }
+        }
+
+        foreach (string name in new[]
+                 {
+                     "لپ‌تاپ", "کامپیوتر رومیزی", "مانیتور", "چاپگر",
+                     "شبکه", "تلفن", "سایر"
+                 })
         {
             if (!await context.EquipmentTypes.AnyAsync(x => x.Name == name))
             {
@@ -222,6 +325,7 @@ public static class SeedData
                 {
                     EquipmentTypeID = Guid.CreateVersion7(),
                     Name = name,
+                    Description = TypeDescription(name),
                     DateCreate = DateTime.Now,
                     IsDeleted = false
                 });
@@ -244,6 +348,43 @@ public static class SeedData
 
         await context.SaveChangesAsync();
     }
+
+    private static string StatusDescription(string name) => name switch
+    {
+        "موجود" => "آماده تحویل به کاربر",
+        "تحویل‌شده" => "در اختیار کاربر است",
+        "در تعمیر" => "برای تعمیر ارسال شده است",
+        "از رده خارج" => "دیگر قابل استفاده نیست",
+        "آسیب‌دیده" => "دچار آسیب شده است",
+        "امحا شده" => "از چرخه دارایی خارج و امحا شده است",
+        "در حال استفاده" => "هم‌اکنون در حال استفاده است",
+        "گم‌شده" => "محل تجهیز مشخص نیست",
+        "مفقود" => "تجهیز پیدا نشده است",
+        "در انتظار امحا" => "منتظر انجام فرایند امحا است",
+        "رزرو شده" => "برای استفاده بعدی رزرو شده است",
+        "در حال تعمیر" => "تعمیر آن در حال انجام است",
+        _ => name
+    };
+
+    private static string TypeDescription(string name) => name switch
+    {
+        "اکسس پوینت" => "تجهیز شبکه بی‌سیم",
+        "کامپیوتر رومیزی" => "رایانه رومیزی کاربر",
+        "فایروال" => "تجهیز امنیت شبکه",
+        "تلفن تحت شبکه" => "تلفن VoIP سازمانی",
+        "لپ‌تاپ" => "رایانه قابل حمل کاربر",
+        "مانیتور" => "نمایشگر رایانه",
+        "شبکه" => "تجهیز زیرساخت شبکه",
+        "سایر" => "سایر تجهیزات",
+        "تلفن" => "تلفن سازمانی",
+        "چاپگر" => "چاپگر سازمانی",
+        "روتر" => "مسیریاب شبکه",
+        "اسکنر" => "اسکنر اسناد",
+        "سرور" => "سرور سازمانی",
+        "سوییچ" => "سوییچ شبکه",
+        "یو‌پی‌اس" => "منبع تغذیه بدون وقفه",
+        _ => name
+    };
 
     // Ready-made roles so permissions are usable from day one.
     private static async Task SeedExtraRolesAsync(AppDbContext context)
