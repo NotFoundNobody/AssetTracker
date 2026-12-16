@@ -4,6 +4,7 @@ using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
+using System.Linq;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -203,9 +204,19 @@ namespace UI.Views
         {
             try
             {
-                _typesGrid.DataSource = await _service.GetTypesAsync();
-                _statusesGrid.DataSource =
-                    await _service.GetStatusesAsync();
+                var types = await _service.GetTypesAsync();
+                var statuses = await _service.GetStatusesAsync();
+
+                foreach (var item in types.Concat(statuses))
+                {
+                    item.Name = LanguageService.T(item.Name);
+                    item.Description =
+                        LanguageService.T(item.Description);
+                }
+
+                _typesGrid.DataSource = types;
+                _statusesGrid.DataSource = statuses;
+                LanguageService.Apply(this);
                 _statusLabel.Text = LanguageService.T("Categories loaded.");
             }
             catch (Exception ex)
