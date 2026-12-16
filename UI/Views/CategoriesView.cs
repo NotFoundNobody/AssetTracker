@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -308,7 +309,7 @@ namespace UI.Views
 
                         if (!result.Success)
                         {
-                            MessageBox.Show(
+                            LocalizedMessageBox.Show(
                                 result.Error ?? "Operation failed.",
                                 "AssetTracker",
                                 MessageBoxButtons.OK,
@@ -343,7 +344,7 @@ namespace UI.Views
             {
                 if (item == null)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please select an item first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -351,7 +352,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete '{item.Name}'?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -366,7 +367,7 @@ namespace UI.Views
 
                 if (!result.Success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         result.Error ?? "Delete failed.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
