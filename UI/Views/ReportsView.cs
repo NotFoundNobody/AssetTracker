@@ -238,7 +238,7 @@ namespace UI.Views
                             {
                                 e.EquipmentAssetNumber,
                                 e.Name,
-                                TypeName = LanguageService.T(e.TypeName),
+                                e.TypeName,
                                 e.HolderName,
                                 e.AssignedAt
                             })
@@ -264,7 +264,7 @@ namespace UI.Views
                         _grid.DataSource = history
                             .Select(t => new
                             {
-                                ModeName = LanguageService.T(t.ModeName),
+                                t.ModeName,
                                 t.EquipmentName,
                                 t.PersonName,
                                 t.Description,
@@ -273,12 +273,6 @@ namespace UI.Views
                             })
                             .ToList();
                         break;
-                }
-
-                foreach (var row in _chartData)
-                {
-                    row.Name = LanguageService.T(row.Name);
-                    row.Detail = LanguageService.T(row.Detail);
                 }
 
                 LanguageService.Apply(this);
