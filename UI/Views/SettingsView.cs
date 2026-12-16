@@ -156,7 +156,6 @@ namespace UI.Views
             var logTitle = new Label
             {
                 Visible = CurrentUserContext.Has("System.AuditLog"),
-            {
                 Text = "Recent activity (audit log)",
                 Font = new Font("Segoe UI", 13, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
