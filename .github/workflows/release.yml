@@ -1,7 +1,8 @@
 name: Release
 
 # Every merge to master (or a v* tag) builds and publishes
-# a release automatically. Nothing to do by hand.
+# a compressed installer automatically. No source code in
+# the release, only the setup file.
 on:
   push:
     branches:
@@ -29,9 +30,9 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_REF -like "refs/tags/*") {
-            $version = $env:GITHUB_REF_NAME
+            $version = $env:GITHUB_REF_NAME.TrimStart("v")
           } else {
-            $version = "v1.0.${{ github.run_number }}"
+            $version = "1.0.${{ github.run_number }}"
           }
           "version=$version" >> $env:GITHUB_OUTPUT
 
@@ -42,20 +43,22 @@ jobs:
           -r win-x64
           --self-contained true
           -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.version.outputs.version }}
           -o publish
 
-      - name: Package
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
         shell: pwsh
         run: |
-          Compress-Archive -Path publish/* -DestinationPath "AssetTracker-${{ steps.version.outputs.version }}-win-x64.zip"
-          Copy-Item publish/UI.exe "AssetTracker-${{ steps.version.outputs.version }}.exe"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyVersion=${{ steps.version.outputs.version }}" installer\AssetTracker.iss
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.version }}
-          name: AssetTracker ${{ steps.version.outputs.version }}
-          files: |
-            AssetTracker-${{ steps.version.outputs.version }}-win-x64.zip
-            AssetTracker-${{ steps.version.outputs.version }}.exe
+          tag_name: v${{ steps.version.outputs.version }}
+          name: AssetTracker v${{ steps.version.outputs.version }}
+          files: release/AssetTracker-v${{ steps.version.outputs.version }}-setup.exe
