@@ -329,6 +329,8 @@ namespace UI.Views
                     Dock = DockStyle.Fill
                 });
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -356,6 +358,8 @@ namespace UI.Views
                     {
                         Dock = DockStyle.Fill
                     });
+
+                LanguageService.Apply(form);
 
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
@@ -510,6 +514,8 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -584,6 +590,7 @@ namespace UI.Views
                 };
 
                 form.Controls.Add(grid);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
