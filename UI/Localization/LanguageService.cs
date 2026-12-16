@@ -34,7 +34,6 @@ namespace UI.Localization
             };
 
         private static bool _applying;
-        private static readonly HashSet<DataGridView> _hookedGrids = new();
 
         public static LanguageDefinition Current { get; private set; } =
             Languages[DefaultCode];
@@ -85,13 +84,12 @@ namespace UI.Localization
             if (string.IsNullOrEmpty(text))
                 return text ?? string.Empty;
 
-            // Database data translates both ways: English data
-            // shows Persian for a Persian user, and Persian data
-            // shows English for an English user. Text already in
-            // the user's language stays as-is.
-            var table = Current.Code == DefaultCode
-                ? ReverseTable()
-                : Current.Translations;
+            // Only fixed app texts translate; database data
+            // is shown exactly as stored.
+            if (Current.Code == DefaultCode)
+                return text;
+
+            var table = Current.Translations;
 
             if (table.TryGetValue(text, out string? exact))
                 return exact;
@@ -119,96 +117,6 @@ namespace UI.Localization
             }
 
             return text;
-        }
-
-        private static IReadOnlyDictionary<string, string>? _reverse;
-
-        // Persian-to-English view of every known translation.
-        private static IReadOnlyDictionary<string, string> ReverseTable()
-        {
-            if (_reverse != null)
-                return _reverse;
-
-            var reverse = new Dictionary<string, string>();
-
-            foreach (var language in Languages.Values)
-            {
-                foreach (var pair in language.Translations)
-                    reverse.TryAdd(pair.Value, pair.Key);
-            }
-
-            return _reverse = reverse;
-        }
-
-        // Database text: dictionary first, then transliteration
-        // for names that have no dictionary entry.
-        public static string TranslateData(string? text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return text ?? string.Empty;
-
-            string translated = T(text);
-            if (translated != text)
-                return translated;
-
-            bool hasLatin = text.Any(c =>
-                c is >= 'A' and <= 'Z' or >= 'a' and <= 'z');
-            bool hasPersian = text.Any(c => c >= '\u0600' && c <= '\u06FF');
-
-            if (Current.Code == "fa" && hasLatin && !hasPersian)
-                return TransliterateToPersian(text);
-
-            if (Current.Code == DefaultCode && hasPersian && !hasLatin)
-                return TransliterateToEnglish(text);
-
-            return text;
-        }
-
-        private static string TransliterateToPersian(string text)
-        {
-            string result = text.ToLowerInvariant();
-            (string, string)[] pairs =
-            {
-                ("sh", "ش"), ("ch", "چ"), ("kh", "خ"), ("gh", "غ"),
-                ("zh", "ژ"), ("ph", "ف"), ("th", "ث"), ("ck", "ک"),
-                ("oo", "و"), ("ee", "ی"), ("ea", "ی"), ("ou", "و"),
-                ("ai", "ای"), ("ay", "ای"), ("ey", "ی"), ("ow", "و"),
-                ("a", "ا"), ("b", "ب"), ("c", "ک"), ("d", "د"),
-                ("e", "ه"), ("f", "ف"), ("g", "گ"), ("h", "ه"),
-                ("i", "ی"), ("j", "ج"), ("k", "ک"), ("l", "ل"),
-                ("m", "م"), ("n", "ن"), ("o", "و"), ("p", "پ"),
-                ("q", "ق"), ("r", "ر"), ("s", "س"), ("t", "ت"),
-                ("u", "و"), ("v", "و"), ("w", "و"), ("x", "کس"),
-                ("y", "ی"), ("z", "ز")
-            };
-
-            foreach (var (from, to) in pairs)
-                result = result.Replace(from, to);
-
-            return result;
-        }
-
-        private static string TransliterateToEnglish(string text)
-        {
-            (string, string)[] pairs =
-            {
-                ("ش", "sh"), ("چ", "ch"), ("خ", "kh"), ("غ", "gh"),
-                ("ژ", "zh"), ("ا", "a"), ("آ", "a"), ("ب", "b"),
-                ("پ", "p"), ("ت", "t"), ("ث", "s"), ("ج", "j"),
-                ("ح", "h"), ("د", "d"), ("ذ", "z"), ("ر", "r"),
-                ("ز", "z"), ("س", "s"), ("ص", "s"), ("ض", "z"),
-                ("ط", "t"), ("ظ", "z"), ("ع", "a"), ("ف", "f"),
-                ("ق", "q"), ("ک", "k"), ("گ", "g"), ("ل", "l"),
-                ("م", "m"), ("ن", "n"), ("و", "v"), ("ه", "h"),
-                ("ی", "i"), ("ي", "i"), ("ك", "k"), ("ة", "h"),
-                ("‌", " ")
-            };
-
-            string result = text;
-            foreach (var (from, to) in pairs)
-                result = result.Replace(from, to);
-
-            return result;
         }
 
         // Jalali date in Persian, ISO date otherwise.
@@ -285,20 +193,6 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
-                // The loop also runs on table data at display
-                // time: known values (seeded statuses, types,
-                // modes, roles) show in the user's language,
-                // while the database keeps its own values.
-                if (_hookedGrids.Add(grid))
-                {
-                    grid.Disposed += (_, _) => _hookedGrids.Remove(grid);
-                    grid.CellFormatting += (_, e) =>
-                    {
-                        if (e.Value is string text)
-                            e.Value = TranslateData(text);
-                    };
-                }
-
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
                     string original =
