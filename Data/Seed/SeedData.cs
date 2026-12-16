@@ -57,7 +57,18 @@ public static class SeedData
             "Report.Export",
 
             "System.Settings",
-            "System.AuditLog"
+            "System.AuditLog",
+            "System.Backup",
+            "System.Restore",
+
+            "Dashboard.View",
+
+            "Profile.View",
+            "Profile.Edit",
+            "Profile.ChangePassword",
+
+            "Equipment.History",
+            "User.AssignRole"
         };
 
         foreach (var permissionName in permissionNames)
@@ -397,12 +408,16 @@ public static class SeedData
                 "Equipment.Assign", "Equipment.Return",
                 "EquipmentType.View", "EquipmentStatus.View",
                 "Person.View", "Person.Create", "Person.Edit",
-                "Report.View"
+                "Report.View", "Report.Export", "Dashboard.View",
+                "Profile.View", "Profile.Edit",
+                "Profile.ChangePassword", "Equipment.History"
             },
             ["Viewer"] = new[]
             {
                 "Equipment.View", "EquipmentType.View",
-                "EquipmentStatus.View", "Person.View", "Report.View"
+                "EquipmentStatus.View", "Person.View", "Report.View",
+                "Dashboard.View", "Profile.View", "Profile.Edit",
+                "Profile.ChangePassword"
             }
         };
 
