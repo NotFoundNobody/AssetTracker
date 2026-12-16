@@ -205,7 +205,7 @@ namespace UI.Views
             {
                 if (!File.Exists(DatabasePath))
                 {
-                    _statusLabel.Text = "Database file was not found.";
+                    _statusLabel.Text = LanguageService.T("Database file was not found.");
                     return;
                 }
 
@@ -225,7 +225,7 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Backup database");
-                _statusLabel.Text = "Backup failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Backup failed. Check the Logs folder.");
             }
         }
 
@@ -274,7 +274,7 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Restore database");
-                _statusLabel.Text = "Restore failed. Check the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Restore failed. Check the Logs folder.");
             }
         }
 
@@ -293,7 +293,7 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Open logs folder");
-                _statusLabel.Text = "Could not open the Logs folder.";
+                _statusLabel.Text = LanguageService.T("Could not open the Logs folder.");
             }
         }
 
