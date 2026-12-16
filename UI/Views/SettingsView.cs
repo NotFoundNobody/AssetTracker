@@ -34,7 +34,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "Settings",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -48,7 +48,7 @@ namespace UI.Views
                     string.Join(", ", CurrentUserContext.Roles) +
                     Environment.NewLine +
                     $"Database: {DatabasePath}",
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Top,
                 Height = 48
@@ -96,7 +96,7 @@ namespace UI.Views
             {
                 Visible = CurrentUserContext.Has("System.AuditLog"),
                 Text = "Recent activity (audit log)",
-                Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 13, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 34
@@ -116,7 +116,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -143,7 +143,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -377,7 +377,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(55, 100, 190),
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 10, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -449,7 +449,7 @@ namespace UI.Views
             {
                 Dock = DockStyle.Top,
                 Height = 32,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 UseSystemPasswordChar = true
             };
         }
@@ -461,7 +461,7 @@ namespace UI.Views
                 Text = text,
                 Dock = DockStyle.Top,
                 Height = 24,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold)
             };
         }
     }
