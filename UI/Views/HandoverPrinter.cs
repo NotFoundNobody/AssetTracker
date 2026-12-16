@@ -63,9 +63,9 @@ namespace UI.Views
                     };
                     var side = new StringFormat
                     {
-                        Alignment = fa
-                            ? StringAlignment.Far
-                            : StringAlignment.Near,
+                        // With DirectionRightToLeft, Near is
+                        // the right edge in Persian.
+                        Alignment = StringAlignment.Near,
                         FormatFlags = fa
                             ? StringFormatFlags.DirectionRightToLeft
                             : 0
