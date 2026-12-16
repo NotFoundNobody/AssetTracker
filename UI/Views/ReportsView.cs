@@ -70,7 +70,10 @@ namespace UI.Views
                 "Equipment by Type",
                 "Assets by Holder",
                 "Open Assignments",
-                "Transaction History"
+                "Transaction History",
+                "Person Assets",
+                "Equipment History",
+                "Full Inventory"
             });
 
             _reportCombo.SelectedIndex = 0;
@@ -113,9 +116,45 @@ namespace UI.Views
             printButton.Click += (_, _) => ReportPrinter.Print(
                 FindForm()!, _reportCombo.Text, _grid);
 
+            var searchBox = new TextBox
+            {
+                Width = 180,
+                Height = 34,
+                Font = new Font("Segoe UI", 11),
+                PlaceholderText = "Search in report...",
+                Margin = new Padding(12, 0, 0, 0)
+            };
+
+            // Live filter: print and export use what stays visible.
+            searchBox.TextChanged += (_, _) =>
+            {
+                string term = searchBox.Text.Trim();
+                foreach (DataGridViewRow row in _grid.Rows)
+                {
+                    if (row.IsNewRow)
+                        continue;
+
+                    bool match = term.Length == 0;
+                    foreach (DataGridViewCell cell in row.Cells)
+                    {
+                        if ((cell.Value?.ToString() ?? string.Empty)
+                            .Contains(
+                                term,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            match = true;
+                            break;
+                        }
+                    }
+
+                    row.Visible = match;
+                }
+            };
+
             toolbar.Controls.AddRange(new Control[]
             {
                 _reportCombo,
+                searchBox,
                 new Label
                 {
                     Text = "From",
@@ -248,6 +287,103 @@ namespace UI.Views
                                 e.TypeName,
                                 e.HolderName,
                                 e.AssignedAt
+                            })
+                            .ToList();
+                        break;
+
+                    case 5:
+                        var personAssets = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        _chartData = personAssets
+                            .Where(e => e.HolderPersonID != null)
+                            .GroupBy(e => e.HolderName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Person Assets",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = personAssets
+                            .Where(e => e.HolderPersonID != null)
+                            .OrderBy(e => e.HolderName)
+                            .Select(e => new
+                            {
+                                Holder = e.HolderName,
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 6:
+                        var equipmentHistory = await _reportService
+                            .GetHistoryAsync(
+                                _fromPicker.Value, _toPicker.Value);
+
+                        _chartData = equipmentHistory
+                            .GroupBy(t => t.EquipmentName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Equipment History",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = equipmentHistory
+                            .OrderBy(t => t.EquipmentName)
+                            .ThenBy(t => t.DateCreate)
+                            .Select(t => new
+                            {
+                                Equipment = t.EquipmentName,
+                                Person = t.PersonName,
+                                Mode = t.ModeName,
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate),
+                                t.Description
+                            })
+                            .ToList();
+                        break;
+
+                    case 7:
+                        var inventory = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        _chartData = inventory
+                            .GroupBy(e => e.StatusName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Full Inventory",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = inventory
+                            .OrderBy(e => e.EquipmentAssetNumber)
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                Holder = e.HolderName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
                             })
                             .ToList();
                         break;
