@@ -1,5 +1,6 @@
 ﻿
 using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -674,6 +675,7 @@ namespace UI.Forms
 
         private void ShowView(UserControl view)
         {
+            LanguageService.Apply(view);
             try
             {
             _contentHost.SuspendLayout();
@@ -701,7 +703,7 @@ namespace UI.Forms
             {
                 Program.LogException(ex, "Navigation");
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "This page could not be opened. Check the Logs folder.",
                     "AssetTracker",
                     MessageBoxButtons.OK,
@@ -711,7 +713,7 @@ namespace UI.Forms
 
         private void Logout()
         {
-            DialogResult answer = MessageBox.Show(
+            DialogResult answer = LocalizedMessageBox.Show(
                 this,
                 "Are you sure you want to sign out?",
                 "Confirm Sign Out",
@@ -1519,7 +1521,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _caption,
+                    LanguageService.T(_caption),
                     new Font(
                         "Segoe UI", 9.5F,
                         _isActive ? FontStyle.Bold : FontStyle.Regular),
@@ -1678,7 +1680,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _title,
+                    LanguageService.T(_title),
                     new Font("Segoe UI", 9F),
                     new Rectangle(17, 15, Math.Max(75, Width - 82), 27),
                     MutedColor,
@@ -1698,7 +1700,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _change,
+                    LanguageService.T(_change),
                     new Font("Segoe UI", 8F, FontStyle.Bold),
                     new Rectangle(17, 88, Width - 25, 23),
                     _change.StartsWith("↑")
@@ -2065,7 +2067,7 @@ namespace UI.Forms
 
                 TextRenderer.DrawText(
                     e.Graphics,
-                    _title,
+                    LanguageService.T(_title),
                     new Font("Segoe UI", 8.5F, FontStyle.Bold),
                     new Rectangle(18, 0, textWidth, 19),
                     TextColor,
