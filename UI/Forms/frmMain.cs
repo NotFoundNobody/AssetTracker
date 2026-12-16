@@ -835,6 +835,10 @@ namespace UI.Forms
 
             private readonly MetricCard[] _metrics;
             private readonly BarChartPanel _barChart;
+            private readonly ComboBox _chartRangeCombo;
+            private readonly Label _chartDetailLabel;
+            private string[] _monthlyLabels = Array.Empty<string>();
+            private int[] _monthlyValues = Array.Empty<int>();
             private readonly DonutChartPanel _donutChart;
             private readonly Label _rangeLabel;
             private readonly List<ActivityRow> _activityRows = new();
@@ -935,8 +939,51 @@ namespace UI.Forms
 
                 _trendCard = CreateChartCard(
                     "Asset assignments",
-                    "Transactions per month (last 6 months)",
+                    "Transactions per month",
                     _barChart);
+
+                _chartRangeCombo = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Size = new Size(110, 26),
+                    Font = new Font("Segoe UI", 8.5F)
+                };
+                _chartRangeCombo.Items.AddRange(new object[]
+                {
+                    "Last 3 months", "Last 6 months", "Last 12 months"
+                });
+                _chartRangeCombo.SelectedIndex = 1;
+                _chartRangeCombo.SelectedIndexChanged +=
+                    (_, _) => ApplyChartRange();
+
+                _chartDetailLabel = new Label
+                {
+                    Text = "Select a bar to see its value",
+                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    ForeColor = PrimaryColor,
+                    BackColor = Color.White,
+                    Size = new Size(260, 20)
+                };
+
+                _barChart.BarSelected += (_, _) =>
+                {
+                    _chartDetailLabel.Text =
+                        $"{_barChart.SelectedLabel}: " +
+                        LanguageService.T(
+                            $"{_barChart.SelectedValue} transactions");
+                };
+
+                _trendCard.Controls.Add(_chartRangeCombo);
+                _trendCard.Controls.Add(_chartDetailLabel);
+                _chartRangeCombo.BringToFront();
+                _chartDetailLabel.BringToFront();
+                _trendCard.Resize += (_, _) =>
+                {
+                    _chartRangeCombo.Location = new Point(
+                        Math.Max(20, _trendCard.ClientSize.Width - 135), 14);
+                    _chartDetailLabel.Location = new Point(20,
+                        Math.Max(70, _trendCard.ClientSize.Height - 24));
+                };
 
                 _statusCard = CreateChartCard(
                     "Asset status",
@@ -1045,6 +1092,20 @@ namespace UI.Forms
                     WireClick(child, action);
             }
 
+            private void ApplyChartRange()
+            {
+                int months = _chartRangeCombo.SelectedIndex switch
+                {
+                    0 => 3,
+                    2 => 12,
+                    _ => 6
+                };
+
+                _barChart.SetData(
+                    _monthlyLabels.TakeLast(months).ToArray(),
+                    _monthlyValues.TakeLast(months).ToArray());
+            }
+
             private async Task LoadDashboardAsync()
             {
                 _refreshButton.Enabled = false;
@@ -1084,9 +1145,11 @@ namespace UI.Forms
                             ? $"↑  +{data.PeopleAddedThisMonth} this month"
                             : "No new people this month");
 
-                    _barChart.SetData(
-                        data.MonthlyAssignments.Select(x => x.Label).ToArray(),
-                        data.MonthlyAssignments.Select(x => x.Count).ToArray());
+                    _monthlyLabels = data.MonthlyAssignments
+                        .Select(x => x.Label).ToArray();
+                    _monthlyValues = data.MonthlyAssignments
+                        .Select(x => x.Count).ToArray();
+                    ApplyChartRange();
 
                     var topStatuses = data.StatusDistribution.Take(3).ToList();
                     int otherCount = data.StatusDistribution
@@ -1747,12 +1810,38 @@ namespace UI.Forms
         {
             private string[] _labels = Array.Empty<string>();
             private int[] _values = Array.Empty<int>();
+            private int _selectedIndex = -1;
+
+            public event EventHandler? BarSelected;
+            public string SelectedLabel =>
+                _selectedIndex >= 0 ? _labels[_selectedIndex] : string.Empty;
+            public int SelectedValue =>
+                _selectedIndex >= 0 ? _values[_selectedIndex] : 0;
 
             public void SetData(string[] labels, int[] values)
             {
                 _labels = labels;
                 _values = values;
+                _selectedIndex = -1;
                 Invalidate();
+            }
+
+            protected override void OnMouseClick(MouseEventArgs e)
+            {
+                base.OnMouseClick(e);
+
+                if (_values.Length == 0)
+                    return;
+
+                float step = (Width - 50) / (float)_values.Length;
+                int index = (int)((e.X - 38) / step);
+
+                if (index < 0 || index >= _values.Length)
+                    return;
+
+                _selectedIndex = index;
+                Invalidate();
+                BarSelected?.Invoke(this, EventArgs.Empty);
             }
 
             public BarChartPanel()
@@ -1842,10 +1931,16 @@ namespace UI.Forms
                     using var barPath = CreateRoundedPath(
                         barBounds, Math.Min(7, barWidth / 2));
 
+                    bool selected = i == _selectedIndex;
+
                     using var gradient = new LinearGradientBrush(
                         barBounds,
-                        Color.FromArgb(103, 131, 250),
-                        Color.FromArgb(65, 96, 225),
+                        selected
+                            ? Color.FromArgb(245, 158, 11)
+                            : Color.FromArgb(103, 131, 250),
+                        selected
+                            ? Color.FromArgb(217, 119, 6)
+                            : Color.FromArgb(65, 96, 225),
                         LinearGradientMode.Vertical);
 
                     e.Graphics.FillPath(gradient, barPath);
