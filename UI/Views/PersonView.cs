@@ -77,7 +77,7 @@ namespace UI.Views
                     ? "Edit Person Information"
                     : "Add New Person",
                 Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 19, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 19, FontStyle.Bold),
                 ForeColor = _textColor,
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -156,7 +156,7 @@ namespace UI.Views
             {
                 Dock = DockStyle.Top,
                 Height = 32,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(0, 6, 0, 0)
             };
@@ -176,7 +176,7 @@ namespace UI.Views
                 Text = labelText,
                 Dock = DockStyle.Top,
                 Height = 24,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 ForeColor = _textColor
             };
 
@@ -197,7 +197,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
