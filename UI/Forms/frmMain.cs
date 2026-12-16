@@ -79,11 +79,21 @@ namespace UI.Forms
                 BackColor = CanvasColor
             };
 
-            root.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Absolute, 252));
-
-            root.ColumnStyles.Add(
-                new ColumnStyle(SizeType.Percent, 100));
+            // Persian shell: sidebar sits on the right.
+            if (LanguageService.IsRightToLeft)
+            {
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Absolute, 252));
+            }
+            else
+            {
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Absolute, 252));
+                root.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100));
+            }
 
             root.RowStyles.Add(
                 new RowStyle(SizeType.Percent, 100));
@@ -116,8 +126,16 @@ namespace UI.Forms
 
             mainLayout.Controls.Add(_contentHost, 0, 1);
 
-            root.Controls.Add(sidebar, 0, 0);
-            root.Controls.Add(mainLayout, 1, 0);
+            if (LanguageService.IsRightToLeft)
+            {
+                root.Controls.Add(mainLayout, 0, 0);
+                root.Controls.Add(sidebar, 1, 0);
+            }
+            else
+            {
+                root.Controls.Add(sidebar, 0, 0);
+                root.Controls.Add(mainLayout, 1, 0);
+            }
 
             Controls.Add(root);
 
