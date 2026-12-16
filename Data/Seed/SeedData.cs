@@ -190,30 +190,67 @@ public static class SeedData
         }
     }
 
-    // Standard names the dashboard and assign/return flow rely on.
+    // Lookup names are stored in Persian in the database.
     private static async Task SeedLookupsAsync(AppDbContext context)
     {
-        // Equipment statuses are stored in Persian.
         var statusRenames = new Dictionary<string, string>
         {
             ["Available"] = "موجود",
             ["Assigned"] = "تحویل‌شده",
             ["Maintenance"] = "در تعمیر",
-            ["Retired"] = "از رده خارج"
+            ["Retired"] = "از رده خارج",
+            ["Damaged"] = "آسیب‌دیده",
+            ["Disposed"] = "امحا شده",
+            ["In Use"] = "در حال استفاده",
+            ["Lost"] = "گم‌شده",
+            ["Missing"] = "مفقود",
+            ["Pending Disposal"] = "در انتظار امحا",
+            ["Reserved"] = "رزرو شده",
+            ["Under Repair"] = "در حال تعمیر"
         };
 
+        // Rename English rows, merging duplicates into the
+        // Persian row and repointing equipment/transactions.
         foreach (var rename in statusRenames)
         {
-            var existing = await context.EquipmentStatuses
-                .FirstOrDefaultAsync(x => x.Name == rename.Key);
+            var rows = await context.EquipmentStatuses
+                .Where(x => x.Name == rename.Key || x.Name == rename.Value)
+                .ToListAsync();
 
-            if (existing != null)
-                existing.Name = rename.Value;
+            var target = rows.FirstOrDefault(x => x.Name == rename.Value)
+                ?? rows.FirstOrDefault();
+
+            if (target == null)
+                continue;
+
+            target.Name = rename.Value;
+
+            foreach (var duplicate in rows.Where(x => x != target))
+            {
+                var equipments = await context.Equipments
+                    .IgnoreQueryFilters()
+                    .Where(e => e.EquipmentStatusID ==
+                                duplicate.EquipmentStatusID)
+                    .ToListAsync();
+
+                foreach (var equipment in equipments)
+                    equipment.EquipmentStatusID = target.EquipmentStatusID;
+
+                var transactions = await context.Transactions
+                    .IgnoreQueryFilters()
+                    .Where(t => t.EquipmentStatusID ==
+                                duplicate.EquipmentStatusID)
+                    .ToListAsync();
+
+                foreach (var transaction in transactions)
+                    transaction.EquipmentStatusID = target.EquipmentStatusID;
+
+                context.EquipmentStatuses.Remove(duplicate);
+            }
         }
 
-        string[] statusNames = statusRenames.Values.ToArray();
-
-        foreach (string name in statusNames)
+        foreach (string name in new[]
+                 { "موجود", "تحویل‌شده", "در تعمیر", "از رده خارج" })
         {
             if (!await context.EquipmentStatuses.AnyAsync(x => x.Name == name))
             {
@@ -225,13 +262,59 @@ public static class SeedData
             }
         }
 
-        string[] typeNames =
+        var typeRenames = new Dictionary<string, string>
         {
-            "Laptop", "Desktop", "Monitor", "Printer",
-            "Network", "Phone", "Other"
+            ["Access Point"] = "اکسس پوینت",
+            ["Desktop"] = "کامپیوتر رومیزی",
+            ["Firewall"] = "فایروال",
+            ["IP Phone"] = "تلفن تحت شبکه",
+            ["Laptop"] = "لپ‌تاپ",
+            ["Monitor"] = "مانیتور",
+            ["Network"] = "شبکه",
+            ["Other"] = "سایر",
+            ["Phone"] = "تلفن",
+            ["Printer"] = "چاپگر",
+            ["Router"] = "روتر",
+            ["Scanner"] = "اسکنر",
+            ["Server"] = "سرور",
+            ["Switch"] = "سوییچ",
+            ["UPS"] = "یو‌پی‌اس"
         };
 
-        foreach (string name in typeNames)
+        foreach (var rename in typeRenames)
+        {
+            var rows = await context.EquipmentTypes
+                .Where(x => x.Name == rename.Key || x.Name == rename.Value)
+                .ToListAsync();
+
+            var target = rows.FirstOrDefault(x => x.Name == rename.Value)
+                ?? rows.FirstOrDefault();
+
+            if (target == null)
+                continue;
+
+            target.Name = rename.Value;
+
+            foreach (var duplicate in rows.Where(x => x != target))
+            {
+                var equipments = await context.Equipments
+                    .IgnoreQueryFilters()
+                    .Where(e => e.EquipmentTypeID ==
+                                duplicate.EquipmentTypeID)
+                    .ToListAsync();
+
+                foreach (var equipment in equipments)
+                    equipment.EquipmentTypeID = target.EquipmentTypeID;
+
+                context.EquipmentTypes.Remove(duplicate);
+            }
+        }
+
+        foreach (string name in new[]
+                 {
+                     "لپ‌تاپ", "کامپیوتر رومیزی", "مانیتور", "چاپگر",
+                     "شبکه", "تلفن", "سایر"
+                 })
         {
             if (!await context.EquipmentTypes.AnyAsync(x => x.Name == name))
             {
