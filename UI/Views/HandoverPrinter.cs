@@ -41,11 +41,11 @@ namespace UI.Views
                     float y = area.Top;
 
                     using var titleFont = new Font(
-                        "Segoe UI", 16F, FontStyle.Bold);
+                        AppFont.Name, 16F, FontStyle.Bold);
                     using var headFont = new Font(
-                        "Segoe UI", 10F, FontStyle.Bold);
-                    using var bodyFont = new Font("Segoe UI", 10F);
-                    using var smallFont = new Font("Segoe UI", 9F);
+                        AppFont.Name, 10F, FontStyle.Bold);
+                    using var bodyFont = new Font(AppFont.Name, 10F);
+                    using var smallFont = new Font(AppFont.Name, 9F);
                     using var ink = new SolidBrush(
                         Color.FromArgb(35, 45, 65));
                     using var band = new SolidBrush(
@@ -56,13 +56,19 @@ namespace UI.Views
 
                     var center = new StringFormat
                     {
-                        Alignment = StringAlignment.Center
+                        Alignment = StringAlignment.Center,
+                        FormatFlags = fa
+                            ? StringFormatFlags.DirectionRightToLeft
+                            : 0
                     };
                     var side = new StringFormat
                     {
                         Alignment = fa
                             ? StringAlignment.Far
-                            : StringAlignment.Near
+                            : StringAlignment.Near,
+                        FormatFlags = fa
+                            ? StringFormatFlags.DirectionRightToLeft
+                            : 0
                     };
 
                     if (page == 1)
