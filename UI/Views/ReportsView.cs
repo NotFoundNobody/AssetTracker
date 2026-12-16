@@ -43,7 +43,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "Reports",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -60,7 +60,7 @@ namespace UI.Views
             {
                 Width = 230,
                 Height = 34,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
 
@@ -93,14 +93,14 @@ namespace UI.Views
             _fromPicker = new DateTimePicker
             {
                 Width = 140,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 Value = DateTime.Today.AddMonths(-1)
             };
 
             _toPicker = new DateTimePicker
             {
                 Width = 140,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 Value = DateTime.Today
             };
 
@@ -132,7 +132,7 @@ namespace UI.Views
             {
                 Width = 180,
                 Height = 34,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 PlaceholderText = "Search in report...",
                 Margin = new Padding(12, 0, 0, 0)
             };
@@ -175,7 +175,7 @@ namespace UI.Views
                 {
                     Text = "From",
                     AutoSize = true,
-                    Font = new Font("Segoe UI", 10),
+                    Font = new Font(AppFont.Name, 10),
                     Margin = new Padding(12, 8, 4, 0)
                 },
                 _fromPicker,
@@ -183,7 +183,7 @@ namespace UI.Views
                 {
                     Text = "To",
                     AutoSize = true,
-                    Font = new Font("Segoe UI", 10),
+                    Font = new Font(AppFont.Name, 10),
                     Margin = new Padding(12, 8, 4, 0)
                 },
                 _toPicker,
@@ -213,13 +213,13 @@ namespace UI.Views
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                Font = new Font("Segoe UI", 10)
+                Font = new Font(AppFont.Name, 10)
             };
 
             _statusLabel = new Label
             {
                 Text = "Pick a report and run it.",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -245,7 +245,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -617,10 +617,10 @@ namespace UI.Views
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
                 using var titleFont =
-                    new Font("Segoe UI", 11F, FontStyle.Bold);
-                using var labelFont = new Font("Segoe UI", 9F);
+                    new Font(AppFont.Name, 11F, FontStyle.Bold);
+                using var labelFont = new Font(AppFont.Name, 9F);
                 using var valueFont =
-                    new Font("Segoe UI", 9F, FontStyle.Bold);
+                    new Font(AppFont.Name, 9F, FontStyle.Bold);
                 using var inkBrush =
                     new SolidBrush(Color.FromArgb(45, 55, 72));
                 using var mutedBrush =
