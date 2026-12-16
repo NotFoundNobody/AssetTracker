@@ -1,5 +1,6 @@
 ﻿
 using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -272,7 +273,7 @@ namespace UI.Views
 
                 if (person == null)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Please select a person first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -354,7 +355,7 @@ namespace UI.Views
             {
                 _statusLabel.Text = "Failed to load person.";
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     $"Unable to load person.\n\n{ex.Message}",
                     "Load Error",
                     MessageBoxButtons.OK,
@@ -419,7 +420,7 @@ namespace UI.Views
 
             if (person == null)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Please select a person to edit.",
                     "No Selection",
                     MessageBoxButtons.OK,
@@ -447,7 +448,7 @@ namespace UI.Views
 
             if (person == null)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Please select a person to delete.",
                     "No Selection",
                     MessageBoxButtons.OK,
@@ -458,7 +459,7 @@ namespace UI.Views
 
             string fullName = $"{person.FirstName} {person.LastName}".Trim();
 
-            var confirmation = MessageBox.Show(
+            var confirmation = LocalizedMessageBox.Show(
                 $"Are you sure you want to delete {fullName}?",
                 "Confirm Deletion",
                 MessageBoxButtons.YesNo,
@@ -475,7 +476,7 @@ namespace UI.Views
 
                 if (!success)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "The person could not be deleted.",
                         "Delete Failed",
                         MessageBoxButtons.OK,
@@ -490,7 +491,7 @@ namespace UI.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     $"Unable to delete the person.\n\n{ex.Message}",
                     "Delete Error",
                     MessageBoxButtons.OK,
