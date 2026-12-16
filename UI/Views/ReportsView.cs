@@ -308,8 +308,15 @@ namespace UI.Views
                 using var mutedBrush =
                     new SolidBrush(Color.FromArgb(124, 135, 153));
 
+                bool rtl = LanguageService.IsRightToLeft;
+                string chartTitle = LanguageService.T("Chart");
+                float titleX = rtl
+                    ? _chartPanel.Width - 16 -
+                      graphics.MeasureString(chartTitle, titleFont).Width
+                    : 16;
+
                 graphics.DrawString(
-                    LanguageService.T("Chart"), titleFont, inkBrush, 16, 10);
+                    chartTitle, titleFont, inkBrush, titleX, 10);
 
                 var data = _chartData.Take(8).ToList();
 
@@ -353,7 +360,9 @@ namespace UI.Views
                 {
                     float barHeight =
                         chartHeight * data[i].Count / max;
-                    float x = left + slot * i + (slot - barWidth) / 2;
+                    int slotIndex = rtl ? data.Count - 1 - i : i;
+                    float x = left + slot * slotIndex +
+                              (slot - barWidth) / 2;
                     float y = top + chartHeight - barHeight;
 
                     using var brush =
