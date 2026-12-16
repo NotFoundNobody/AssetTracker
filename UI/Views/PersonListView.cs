@@ -146,6 +146,13 @@ namespace UI.Views
                 "Assets", Color.FromArgb(28, 165, 136));
             actionPanel.Controls.Add(_assetsButton);
 
+            var handoverButton = CreateButton(
+                "Handover Form", Color.FromArgb(37, 78, 160));
+            handoverButton.Width = 150;
+            handoverButton.Click += async (_, _) =>
+                await PrintHandoverAsync();
+            actionPanel.Controls.Add(handoverButton);
+
             _grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -317,6 +324,40 @@ namespace UI.Views
             catch (Exception ex)
             {
                 Program.LogException(ex, "Person assets");
+            }
+        }
+
+        private async Task PrintHandoverAsync()
+        {
+            try
+            {
+                var person = GetSelectedPerson();
+
+                if (person == null)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "Please select a person first.");
+                    return;
+                }
+
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+
+                var held = equipment
+                    .Where(e => e.HolderPersonID == person.PersonID)
+                    .OrderBy(e => e.EquipmentAssetNumber)
+                    .ToList();
+
+                HandoverPrinter.Print(FindForm(), person, held);
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Handover form");
+                _statusLabel.Text = LanguageService.T(
+                    "Could not print the handover form.");
             }
         }
 
