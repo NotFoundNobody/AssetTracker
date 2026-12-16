@@ -67,11 +67,11 @@ namespace UI.Views
                     bool rtl = LanguageService.IsRightToLeft;
 
                     using var titleFont =
-                        new Font("Segoe UI", 16, FontStyle.Bold);
+                        new Font(AppFont.Name, 16, FontStyle.Bold);
                     using var headFont =
-                        new Font("Segoe UI", 10, FontStyle.Bold);
-                    using var cellFont = new Font("Segoe UI", 10);
-                    using var smallFont = new Font("Segoe UI", 8);
+                        new Font(AppFont.Name, 10, FontStyle.Bold);
+                    using var cellFont = new Font(AppFont.Name, 10);
+                    using var smallFont = new Font(AppFont.Name, 8);
                     using var ink =
                         new SolidBrush(Color.FromArgb(45, 55, 72));
                     using var muted =
