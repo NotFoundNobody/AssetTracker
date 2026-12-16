@@ -53,6 +53,7 @@ namespace UI.Forms
             Controls.Clear();
 
             BuildShell();
+            LanguageService.Apply(this);
             ShowDashboard();
         }
 
