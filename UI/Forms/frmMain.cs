@@ -711,7 +711,7 @@ namespace UI.Forms
 
         private void ShowSettings()
         {
-            SetPage("Settings", "Backup, logs, and language");
+            SetPage("Settings", "Backup, logs, and infrastructure");
             SetActiveNavigation("settings");
 
             ShowView(new SettingsView());
@@ -1130,7 +1130,7 @@ namespace UI.Forms
             private async Task LoadDashboardAsync()
             {
                 _refreshButton.Enabled = false;
-                _refreshButton.Text = "Loading...";
+                _refreshButton.Text = LanguageService.T("Loading...");
 
                 try
                 {
@@ -1199,7 +1199,7 @@ namespace UI.Forms
                     if (IsDisposed)
                         return;
 
-                    _rangeLabel.Text = "COULD NOT LOAD LIVE DATA";
+                    _rangeLabel.Text = LanguageService.T("COULD NOT LOAD LIVE DATA");
 
                     SetRecentActivities(new List<RecentActivityDto>
                     {
@@ -1216,7 +1216,7 @@ namespace UI.Forms
                     if (!IsDisposed)
                     {
                         _refreshButton.Enabled = true;
-                        _refreshButton.Text = "↻  Refresh";
+                        _refreshButton.Text = LanguageService.T("↻  Refresh");
                     }
                 }
             }
