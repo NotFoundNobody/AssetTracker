@@ -421,7 +421,10 @@ namespace Services
                 }
 
                 if (await context.UserRoles.AnyAsync(
-                        ur => ur.RoleID == roleId, cancellationToken))
+                        ur => ur.RoleID == roleId &&
+                              context.Users.IgnoreQueryFilters().Any(
+                                  u => u.UserID == ur.UserID && !u.IsDeleted),
+                        cancellationToken))
                 {
                     return ServiceResult.Fail(
                         "This role is assigned to users and cannot be deleted.");
