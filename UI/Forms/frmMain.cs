@@ -1,10 +1,15 @@
 ﻿
+using Core.DTO;
+using Core.Interfaces;
+using Core.Models;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Reflection;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using UI.Views;
 
@@ -237,16 +242,33 @@ namespace UI.Forms
                 ShowPeople);
 
             AddNavigation(navPanel, "assets", "Assets", "▣",
-                () => ShowPlaceholder("Assets"));
+                ShowAssets);
 
             AddNavigation(navPanel, "categories", "Categories", "▤",
-                () => ShowPlaceholder("Categories"));
+                ShowCategories);
+
+            AddNavigation(navPanel, "users", "Users & Roles", "⚿",
+                ShowUsers);
 
             AddNavigation(navPanel, "reports", "Reports", "◷",
-                () => ShowPlaceholder("Reports"));
+                ShowReports);
 
             AddNavigation(navPanel, "settings", "Settings", "⚙",
-                () => ShowPlaceholder("Settings"));
+                ShowSettings);
+
+            // Hide pages the signed-in user has no permission for.
+            _navButtons["people"].Visible =
+                CurrentUserContext.Has("Person.View");
+            _navButtons["assets"].Visible =
+                CurrentUserContext.Has("Equipment.View");
+            _navButtons["categories"].Visible =
+                CurrentUserContext.Has("EquipmentType.View");
+            _navButtons["users"].Visible =
+                CurrentUserContext.Has("User.View");
+            _navButtons["reports"].Visible =
+                CurrentUserContext.Has("Report.View");
+            _navButtons["settings"].Visible =
+                CurrentUserContext.Has("System.Settings");
 
             var footerPanel = new Panel
             {
@@ -263,7 +285,7 @@ namespace UI.Forms
 
             var statusLabel = new Label
             {
-                Text = "●  DEMO WORKSPACE",
+                Text = "●  LIVE WORKSPACE",
                 Location = new Point(20, 10),
                 Size = new Size(210, 20),
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
@@ -273,7 +295,7 @@ namespace UI.Forms
 
             var statusSubtitle = new Label
             {
-                Text = "Sample dashboard data",
+                Text = "Connected to local database",
                 Location = new Point(20, 30),
                 Size = new Size(210, 18),
                 Font = new Font("Segoe UI", 8F),
@@ -434,7 +456,7 @@ namespace UI.Forms
 
             var demoBadge = new Label
             {
-                Text = "DEMO DATA",
+                Text = "LIVE DATA",
                 Size = new Size(92, 29),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
@@ -546,91 +568,19 @@ namespace UI.Forms
         // User information
         // ------------------------------------------------------------
 
-        private static string ReadUserProperty(params string[] propertyNames)
-        {
-            var user = Program.UserData;
-
-            if (user == null)
-                return string.Empty;
-
-            foreach (string propertyName in propertyNames)
-            {
-                try
-                {
-                    var property = user.GetType().GetProperty(
-                        propertyName,
-                        BindingFlags.Public |
-                        BindingFlags.Instance |
-                        BindingFlags.IgnoreCase);
-
-                    if (property == null ||
-                        !property.CanRead ||
-                        property.GetIndexParameters().Length > 0)
-                    {
-                        continue;
-                    }
-
-                    object? value = property.GetValue(user);
-
-                    if (value == null)
-                        continue;
-
-                    string result = value.ToString()?.Trim() ?? string.Empty;
-
-                    if (!string.IsNullOrWhiteSpace(result))
-                        return result;
-                }
-                catch
-                {
-                    // Ignore properties that cannot be read.
-                }
-            }
-
-            return string.Empty;
-        }
-
         private static string GetUserDisplayName()
         {
-            string displayName = ReadUserProperty(
-                "DisplayName", "FullName");
-
-            if (!string.IsNullOrWhiteSpace(displayName))
-                return displayName;
-
-            string firstName = ReadUserProperty("FirstName");
-            string lastName = ReadUserProperty("LastName");
-
-            string fullName = $"{firstName} {lastName}".Trim();
-
-            if (!string.IsNullOrWhiteSpace(fullName))
-                return fullName;
-
-            string username = ReadUserProperty(
-                "Username",
-                "UserName",
-                "LoginName",
-                "Email",
-                "Name",
-                "UserCode",
-                "UserID",
-                "UserId");
-
-            return string.IsNullOrWhiteSpace(username)
-                ? "User"
-                : username;
+            return string.IsNullOrWhiteSpace(
+                    CurrentUserContext.DisplayName)
+                ? CurrentUserContext.Username
+                : CurrentUserContext.DisplayName;
         }
 
         private static string GetUserRole()
         {
-            string role = ReadUserProperty(
-                "RoleName",
-                "RoleTitle",
-                "UserType",
-                "RoleDescription");
-
-            return string.IsNullOrWhiteSpace(role)
+            return CurrentUserContext.Roles.Count == 0
                 ? "Signed in"
-                : role;
+                : string.Join(", ", CurrentUserContext.Roles);
         }
 
         private static string GetUserInitials()
@@ -670,7 +620,16 @@ namespace UI.Forms
 
             ShowView(new DashboardView(
                 ShowPeople,
-                ShowPlaceholder));
+                ShowAssets,
+                ShowReports));
+        }
+
+        private void ShowAssets()
+        {
+            SetPage("Assets", "Equipment, assignment, and returns");
+            SetActiveNavigation("assets");
+
+            ShowView(new EquipmentListView());
         }
 
         private void ShowPeople()
@@ -681,16 +640,42 @@ namespace UI.Forms
             ShowView(new PersonListView());
         }
 
-        private void ShowPlaceholder(string section)
+        private void ShowCategories()
         {
-            SetPage(section, $"Your {section.ToLowerInvariant()} workspace");
-            SetActiveNavigation(section.ToLowerInvariant());
+            SetPage("Categories", "Equipment types and statuses");
+            SetActiveNavigation("categories");
 
-            ShowView(new PlaceholderView(section));
+            ShowView(new CategoriesView());
+        }
+
+        private void ShowUsers()
+        {
+            SetPage("Users & Roles", "Accounts, roles, and permissions");
+            SetActiveNavigation("users");
+
+            ShowView(new UsersView());
+        }
+
+        private void ShowReports()
+        {
+            SetPage("Reports", "Summaries, history, and export");
+            SetActiveNavigation("reports");
+
+            ShowView(new ReportsView());
+        }
+
+        private void ShowSettings()
+        {
+            SetPage("Settings", "Backup, logs, and account");
+            SetActiveNavigation("settings");
+
+            ShowView(new SettingsView());
         }
 
         private void ShowView(UserControl view)
         {
+            try
+            {
             _contentHost.SuspendLayout();
 
             try
@@ -711,6 +696,17 @@ namespace UI.Forms
             {
                 _contentHost.ResumeLayout(true);
             }
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Navigation");
+
+                MessageBox.Show(
+                    "This page could not be opened. Check the Logs folder.",
+                    "AssetTracker",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
         }
 
         private void Logout()
@@ -727,6 +723,7 @@ namespace UI.Forms
 
             // Clear the in-memory user session.
             Program.UserData = null;
+            CurrentUserContext.Clear();
 
             Close();
         }
@@ -809,20 +806,29 @@ namespace UI.Forms
             private readonly Panel _canvas;
 
             private readonly MetricCard[] _metrics;
+            private readonly BarChartPanel _barChart;
+            private readonly DonutChartPanel _donutChart;
+            private readonly Label _rangeLabel;
+            private readonly List<ActivityRow> _activityRows = new();
             private readonly DashboardCard _trendCard;
             private readonly DashboardCard _statusCard;
             private readonly DashboardCard _activityCard;
             private readonly DashboardCard _quickActionsCard;
 
             private readonly Action _onManagePeople;
-            private readonly Action<string> _onPlaceholder;
+            private readonly Action _onShowAssets;
+            private readonly Action _onShowReports;
+            private readonly Button _refreshButton;
+            private readonly ToolTip _toolTip = new();
 
             public DashboardView(
                 Action onManagePeople,
-                Action<string> onPlaceholder)
+                Action onShowAssets,
+                Action onShowReports)
             {
                 _onManagePeople = onManagePeople;
-                _onPlaceholder = onPlaceholder;
+                _onShowAssets = onShowAssets;
+                _onShowReports = onShowReports;
 
                 Dock = DockStyle.Fill;
                 BackColor = CanvasColor;
@@ -859,9 +865,9 @@ namespace UI.Forms
                     BackColor = CanvasColor
                 };
 
-                var rangeLabel = new Label
+                _rangeLabel = new Label
                 {
-                    Text = "SAMPLE DATA  •  LAST 30 DAYS",
+                    Text = "LIVE DATA  •  LAST 6 MONTHS",
                     Size = new Size(225, 23),
                     TextAlign = ContentAlignment.MiddleRight,
                     Font = new Font("Segoe UI", 8F, FontStyle.Bold),
@@ -872,51 +878,73 @@ namespace UI.Forms
                 _metrics = new[]
                 {
                     new MetricCard(
-                        "Total assets", "1,284",
-                        "↑  8.2% vs last month", "▣",
+                        "Total assets", "0",
+                        "Loading...", "▣",
                         Color.FromArgb(75, 105, 232),
                         Color.FromArgb(237, 241, 255)),
 
                     new MetricCard(
-                        "Assigned assets", "936",
-                        "↑  5.4% vs last month", "↗",
+                        "Assigned assets", "0",
+                        "Loading...", "↗",
                         Color.FromArgb(28, 165, 136),
                         Color.FromArgb(230, 248, 242)),
 
                     new MetricCard(
-                        "Available assets", "248",
-                        "Ready to assign", "✓",
+                        "Available assets", "0",
+                        "Loading...", "✓",
                         Color.FromArgb(222, 147, 56),
                         Color.FromArgb(255, 245, 231)),
 
                     new MetricCard(
-                        "People", "156",
-                        "4 new this month", "♙",
+                        "People", "0",
+                        "Loading...", "♙",
                         Color.FromArgb(139, 90, 210),
                         Color.FromArgb(245, 237, 255))
                 };
 
-                var barChart = new BarChartPanel();
-                var donutChart = new DonutChartPanel();
+                _barChart = new BarChartPanel();
+                _donutChart = new DonutChartPanel();
 
                 _trendCard = CreateChartCard(
                     "Asset assignments",
-                    "Monthly assignment activity (sample)",
-                    barChart);
+                    "Transactions per month (last 6 months)",
+                    _barChart);
 
                 _statusCard = CreateChartCard(
                     "Asset status",
                     "Distribution by current status",
-                    donutChart);
+                    _donutChart);
 
                 _activityCard = BuildActivityCard();
                 _quickActionsCard = BuildQuickActionsCard();
+
+                _refreshButton = new Button
+                {
+                    Text = "↻  Refresh",
+                    Size = new Size(105, 30),
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    ForeColor = PrimaryColor,
+                    BackColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Cursor = Cursors.Hand,
+                    UseVisualStyleBackColor = false
+                };
+
+                _refreshButton.FlatAppearance.BorderColor =
+                    Color.FromArgb(220, 227, 240);
+
+                _refreshButton.Click += async (_, _) =>
+                    await LoadDashboardAsync();
+
+                _toolTip.SetToolTip(
+                    _refreshButton, "Reload live data from the database");
 
                 _canvas.Controls.AddRange(new Control[]
                 {
                     introTitle,
                     introSubtitle,
-                    rangeLabel,
+                    _rangeLabel,
+                    _refreshButton,
                     _trendCard,
                     _statusCard,
                     _activityCard,
@@ -933,13 +961,237 @@ namespace UI.Forms
 
                 LayoutDashboard();
 
+                _ = LoadDashboardAsync();
+
                 void UpdateRangePosition()
                 {
-                    rangeLabel.Location = new Point(
-                        _canvas.Width - rangeLabel.Width, 2);
+                    _refreshButton.Location = new Point(
+                        _canvas.Width - _refreshButton.Width, 0);
+
+                    _rangeLabel.Location = new Point(
+                        _canvas.Width - _refreshButton.Width
+                            - _rangeLabel.Width - 10, 4);
                 }
 
+                WireClicks();
+                UpdateRangePosition();
+
                 _scrollPanel.Resize += (_, _) => UpdateRangePosition();
+            }
+
+            // Cards and charts act like shortcuts to their pages.
+            // Child controls get the handler too, so every pixel clicks.
+            private void WireClicks()
+            {
+                WireClick(_metrics[0], _onShowAssets);
+                WireClick(_metrics[1], _onShowAssets);
+                WireClick(_metrics[2], _onShowAssets);
+                WireClick(_metrics[3], _onManagePeople);
+
+                WireClick(_trendCard, _onShowAssets);
+                WireClick(_statusCard, _onShowAssets);
+                WireClick(_activityCard, _onShowAssets);
+
+                foreach (MetricCard metric in _metrics)
+                    metric.Cursor = Cursors.Hand;
+
+                _trendCard.Cursor = Cursors.Hand;
+                _statusCard.Cursor = Cursors.Hand;
+                _activityCard.Cursor = Cursors.Hand;
+
+                _toolTip.SetToolTip(_metrics[0], "Open assets");
+                _toolTip.SetToolTip(_metrics[1], "Open assets");
+                _toolTip.SetToolTip(_metrics[2], "Open assets");
+                _toolTip.SetToolTip(_metrics[3], "Open people");
+                _toolTip.SetToolTip(_trendCard, "Open assets");
+                _toolTip.SetToolTip(_statusCard, "Open assets");
+                _toolTip.SetToolTip(_activityCard, "Open assets");
+            }
+
+            private static void WireClick(Control control, Action action)
+            {
+                control.Cursor = Cursors.Hand;
+                control.Click += (_, _) => action();
+
+                foreach (Control child in control.Controls)
+                    WireClick(child, action);
+            }
+
+            private async Task LoadDashboardAsync()
+            {
+                _refreshButton.Enabled = false;
+                _refreshButton.Text = "Loading...";
+
+                try
+                {
+                    var service = Program.ServiceProvider
+                        .GetRequiredService<IDashboardService>();
+
+                    DashboardDto data = await service.GetDashboardAsync();
+
+                    if (IsDisposed)
+                        return;
+
+                    _metrics[0].SetValue(
+                        data.TotalAssets.ToString("N0"),
+                        data.AssetsAddedThisMonth > 0
+                            ? $"↑  +{data.AssetsAddedThisMonth} this month"
+                            : "No new assets this month");
+
+                    _metrics[1].SetValue(
+                        data.AssignedAssets.ToString("N0"),
+                        data.AssignmentsThisMonth > 0
+                            ? $"↑  +{data.AssignmentsThisMonth} transactions this month"
+                            : "No transactions this month");
+
+                    _metrics[2].SetValue(
+                        data.AvailableAssets.ToString("N0"),
+                        data.AvailableAssets > 0
+                            ? "Ready to assign"
+                            : "None available");
+
+                    _metrics[3].SetValue(
+                        data.TotalPeople.ToString("N0"),
+                        data.PeopleAddedThisMonth > 0
+                            ? $"↑  +{data.PeopleAddedThisMonth} this month"
+                            : "No new people this month");
+
+                    _barChart.SetData(
+                        data.MonthlyAssignments.Select(x => x.Label).ToArray(),
+                        data.MonthlyAssignments.Select(x => x.Count).ToArray());
+
+                    var topStatuses = data.StatusDistribution.Take(3).ToList();
+                    int otherCount = data.StatusDistribution
+                        .Skip(3)
+                        .Sum(x => x.Count);
+
+                    if (otherCount > 0)
+                    {
+                        topStatuses.Add(new StatusDistributionDto
+                        {
+                            StatusName = "Other",
+                            Count = otherCount
+                        });
+                    }
+
+                    _donutChart.SetData(
+                        topStatuses.Select(x => x.StatusName).ToArray(),
+                        topStatuses.Select(x => x.Count).ToArray());
+
+                    SetRecentActivities(data.RecentActivities);
+                }
+                catch (Exception ex)
+                {
+                    Program.LogException(ex, "Dashboard load");
+
+                    if (IsDisposed)
+                        return;
+
+                    _rangeLabel.Text = "COULD NOT LOAD LIVE DATA";
+
+                    SetRecentActivities(new List<RecentActivityDto>
+                    {
+                        new()
+                        {
+                            Title = "Dashboard data unavailable",
+                            Detail = "Check the database connection",
+                            OccurredAt = DateTime.Now
+                        }
+                    });
+                }
+                finally
+                {
+                    if (!IsDisposed)
+                    {
+                        _refreshButton.Enabled = true;
+                        _refreshButton.Text = "↻  Refresh";
+                    }
+                }
+            }
+
+            private void SetRecentActivities(List<RecentActivityDto> activities)
+            {
+                foreach (ActivityRow row in _activityRows)
+                {
+                    _activityCard.Controls.Remove(row);
+                    row.Dispose();
+                }
+
+                _activityRows.Clear();
+
+                Color[] accents =
+                {
+                    Color.FromArgb(75, 105, 232),
+                    Color.FromArgb(28, 165, 136),
+                    Color.FromArgb(139, 90, 210),
+                    Color.FromArgb(222, 147, 56)
+                };
+
+                if (activities.Count == 0)
+                {
+                    activities = new List<RecentActivityDto>
+                    {
+                        new()
+                        {
+                            Title = "No activity yet",
+                            Detail = "Register people and assets to get started",
+                            OccurredAt = DateTime.Now
+                        }
+                    };
+                }
+
+                for (int i = 0; i < activities.Count; i++)
+                {
+                    var row = new ActivityRow(
+                        activities[i].Title,
+                        activities[i].Detail,
+                        FormatRelativeTime(activities[i].OccurredAt),
+                        accents[i % accents.Length]);
+
+                    WireClick(row, _onShowAssets);
+
+                    _activityRows.Add(row);
+                    _activityCard.Controls.Add(row);
+                }
+
+                LayoutActivityRows();
+            }
+
+            private void LayoutActivityRows()
+            {
+                if (_activityCard == null)
+                    return;
+
+                for (int i = 0; i < _activityRows.Count; i++)
+                {
+                    _activityRows[i].Location = new Point(18, 69 + i * 40);
+
+                    _activityRows[i].Size = new Size(
+                        Math.Max(100, _activityCard.ClientSize.Width - 36),
+                        38);
+                }
+            }
+
+            private static string FormatRelativeTime(DateTime occurredAt)
+            {
+                TimeSpan elapsed = DateTime.Now - occurredAt;
+
+                if (elapsed.TotalMinutes < 1)
+                    return "Just now";
+
+                if (elapsed.TotalMinutes < 60)
+                    return $"{(int)elapsed.TotalMinutes} min ago";
+
+                if (elapsed.TotalHours < 24)
+                    return $"{(int)elapsed.TotalHours} hour(s) ago";
+
+                if (elapsed.TotalDays < 2)
+                    return "Yesterday";
+
+                if (elapsed.TotalDays < 30)
+                    return $"{(int)elapsed.TotalDays} days ago";
+
+                return occurredAt.ToString("yyyy-MM-dd");
             }
 
             private void LayoutDashboard()
@@ -1063,7 +1315,7 @@ namespace UI.Forms
 
                 card.Controls.Add(new Label
                 {
-                    Text = "Sample updates from your workspace",
+                    Text = "Latest records from your workspace",
                     Location = new Point(20, 41),
                     Size = new Size(340, 19),
                     Font = new Font("Segoe UI", 8.5F),
@@ -1071,60 +1323,16 @@ namespace UI.Forms
                     BackColor = Color.White
                 });
 
-                string[] titles =
-                {
-                    "New asset registered",
-                    "Asset assignment updated",
-                    "People record updated",
-                    "Maintenance scheduled"
-                };
+                var loadingRow = new ActivityRow(
+                    "Loading activity...",
+                    "Reading the latest records",
+                    "",
+                    Color.FromArgb(75, 105, 232));
 
-                string[] details =
-                {
-                    "Laptop added to inventory",
-                    "Device assigned to Operations",
-                    "Employee details were changed",
-                    "A device was marked for review"
-                };
+                _activityRows.Add(loadingRow);
+                card.Controls.Add(loadingRow);
 
-                string[] times =
-                {
-                    "12 min ago",
-                    "1 hour ago",
-                    "3 hours ago",
-                    "Yesterday"
-                };
-
-                Color[] accents =
-                {
-                    Color.FromArgb(75, 105, 232),
-                    Color.FromArgb(28, 165, 136),
-                    Color.FromArgb(139, 90, 210),
-                    Color.FromArgb(222, 147, 56)
-                };
-
-                var rows = new List<ActivityRow>();
-
-                for (int i = 0; i < titles.Length; i++)
-                {
-                    var row = new ActivityRow(
-                        titles[i], details[i], times[i], accents[i]);
-
-                    rows.Add(row);
-                    card.Controls.Add(row);
-                }
-
-                card.Resize += (_, _) =>
-                {
-                    for (int i = 0; i < rows.Count; i++)
-                    {
-                        rows[i].Location = new Point(18, 69 + i * 40);
-
-                        rows[i].Size = new Size(
-                            Math.Max(100, card.ClientSize.Width - 36),
-                            38);
-                    }
-                };
+                card.Resize += (_, _) => LayoutActivityRows();
 
                 return card;
             }
@@ -1158,8 +1366,8 @@ namespace UI.Forms
                 var reportsButton = CreateActionButton("▤   View reports   →");
 
                 peopleButton.Click += (_, _) => _onManagePeople();
-                assetsButton.Click += (_, _) => _onPlaceholder("Assets");
-                reportsButton.Click += (_, _) => _onPlaceholder("Reports");
+                assetsButton.Click += (_, _) => _onShowAssets();
+                reportsButton.Click += (_, _) => _onShowReports();
 
                 card.Controls.AddRange(new Control[]
                 {
@@ -1371,11 +1579,12 @@ namespace UI.Forms
         private sealed class MetricCard : Panel
         {
             private readonly string _title;
-            private readonly string _value;
-            private readonly string _change;
+            private string _value;
+            private string _change;
             private readonly string _icon;
             private readonly Color _accent;
             private readonly Color _iconBackground;
+            private bool _isHovered;
 
             public MetricCard(
                 string title,
@@ -1402,6 +1611,27 @@ namespace UI.Forms
                     true);
             }
 
+            public void SetValue(string value, string change)
+            {
+                _value = value;
+                _change = change;
+                Invalidate();
+            }
+
+            protected override void OnMouseEnter(EventArgs e)
+            {
+                base.OnMouseEnter(e);
+                _isHovered = true;
+                Invalidate();
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                _isHovered = false;
+                Invalidate();
+            }
+
             protected override void OnPaintBackground(PaintEventArgs e)
             {
                 using var brush = new SolidBrush(
@@ -1421,7 +1651,10 @@ namespace UI.Forms
 
                 using var brush = new SolidBrush(Color.White);
                 using var borderPen = new Pen(
-                    Color.FromArgb(230, 234, 242));
+                    _isHovered
+                        ? _accent
+                        : Color.FromArgb(230, 234, 242),
+                    _isHovered ? 1.8F : 1F);
 
                 e.Graphics.FillPath(brush, path);
                 e.Graphics.DrawPath(borderPen, path);
@@ -1484,15 +1717,15 @@ namespace UI.Forms
 
         private sealed class BarChartPanel : Panel
         {
-            private readonly string[] _labels =
-            {
-                "Jan", "Feb", "Mar", "Apr", "May", "Jun"
-            };
+            private string[] _labels = Array.Empty<string>();
+            private int[] _values = Array.Empty<int>();
 
-            private readonly int[] _values =
+            public void SetData(string[] labels, int[] values)
             {
-                42, 58, 49, 73, 65, 91
-            };
+                _labels = labels;
+                _values = values;
+                Invalidate();
+            }
 
             public BarChartPanel()
             {
@@ -1532,10 +1765,16 @@ namespace UI.Forms
                 using var valueFont = new Font(
                     "Segoe UI", 7.5F, FontStyle.Bold);
 
-                for (int tick = 0; tick <= 100; tick += 25)
+                int maxValue = _values.Length == 0
+                    ? 1
+                    : Math.Max(1, _values.Max());
+
+                for (int stepIndex = 0; stepIndex <= 4; stepIndex++)
                 {
+                    int tick = (int)Math.Round(maxValue * stepIndex / 4F);
+
                     float y = top + chartHeight -
-                        (chartHeight * tick / 100F);
+                        (chartHeight * tick / (float)maxValue);
 
                     e.Graphics.DrawLine(
                         gridPen, left, y, Width - right, y);
@@ -1550,6 +1789,9 @@ namespace UI.Forms
                         TextFormatFlags.VerticalCenter);
                 }
 
+                if (_values.Length == 0)
+                    return;
+
                 float step = chartWidth / (float)_values.Length;
 
                 int barWidth = Math.Max(
@@ -1558,7 +1800,7 @@ namespace UI.Forms
                 for (int i = 0; i < _values.Length; i++)
                 {
                     float barHeight =
-                        chartHeight * _values[i] / 100F;
+                        chartHeight * _values[i] / (float)maxValue;
 
                     int x = left +
                         (int)(i * step) +
@@ -1610,25 +1852,34 @@ namespace UI.Forms
 
         private sealed class DonutChartPanel : Panel
         {
-            private readonly string[] _labels =
-            {
-                "Assigned", "Available", "Maintenance"
-            };
-
-            private readonly int[] _values =
-            {
-                936, 248, 100
-            };
+            private string[] _labels = { "No assets yet" };
+            private int[] _values = { 0 };
 
             private readonly Color[] _colors =
             {
                 Color.FromArgb(69, 101, 231),
                 Color.FromArgb(39, 181, 147),
-                Color.FromArgb(242, 169, 70)
+                Color.FromArgb(242, 169, 70),
+                Color.FromArgb(148, 163, 184)
             };
 
-            private int Total =>
-                _values[0] + _values[1] + _values[2];
+            private int Total => _values.Sum();
+
+            public void SetData(string[] labels, int[] values)
+            {
+                if (labels.Length == 0 || values.Sum() == 0)
+                {
+                    _labels = new[] { "No assets yet" };
+                    _values = new[] { 0 };
+                }
+                else
+                {
+                    _labels = labels;
+                    _values = values;
+                }
+
+                Invalidate();
+            }
 
             public DonutChartPanel()
             {
@@ -1661,16 +1912,27 @@ namespace UI.Forms
 
                 float startAngle = -90F;
 
-                for (int i = 0; i < _values.Length; i++)
+                if (Total == 0)
                 {
-                    float sweep = 360F * _values[i] / Total;
+                    using var emptyBrush = new SolidBrush(
+                        Color.FromArgb(226, 232, 240));
 
-                    using var brush = new SolidBrush(_colors[i]);
+                    e.Graphics.FillEllipse(emptyBrush, bounds);
+                }
+                else
+                {
+                    for (int i = 0; i < _values.Length; i++)
+                    {
+                        float sweep = 360F * _values[i] / Total;
 
-                    e.Graphics.FillPie(
-                        brush, bounds, startAngle, sweep);
+                        using var brush = new SolidBrush(
+                            _colors[i % _colors.Length]);
 
-                    startAngle += sweep;
+                        e.Graphics.FillPie(
+                            brush, bounds, startAngle, sweep);
+
+                        startAngle += sweep;
+                    }
                 }
 
                 int inset = (int)(diameter * 0.23F);
@@ -1715,7 +1977,8 @@ namespace UI.Forms
 
                 int legendX = diameter + 16;
                 int rowHeight = Math.Min(
-                    54, Math.Max(38, (Height - 5) / 3));
+                    54, Math.Max(30,
+                        (Height - 5) / Math.Max(1, _values.Length)));
 
                 using var nameFont = new Font("Segoe UI", 8F, FontStyle.Bold);
                 using var valueFont = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -1724,7 +1987,8 @@ namespace UI.Forms
                 {
                     int rowY = 16 + i * rowHeight;
 
-                    using var swatch = new SolidBrush(_colors[i]);
+                    using var swatch = new SolidBrush(
+                        _colors[i % _colors.Length]);
 
                     e.Graphics.FillEllipse(
                         swatch, legendX, rowY + 4, 9, 9);
@@ -1833,93 +2097,5 @@ namespace UI.Forms
             }
         }
 
-        // ------------------------------------------------------------
-        // Placeholder pages
-        // ------------------------------------------------------------
-
-        private sealed class PlaceholderView : UserControl
-        {
-            private readonly Panel _card;
-            private readonly Label _titleLabel;
-
-            public PlaceholderView(string section)
-            {
-                Dock = DockStyle.Fill;
-                BackColor = CanvasColor;
-
-                _card = new Panel
-                {
-                    Size = new Size(470, 270),
-                    BackColor = Color.White
-                };
-
-                _card.Paint += (_, e) =>
-                {
-                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
-                    using var path = CreateRoundedPath(
-                        new Rectangle(
-                            0, 0, _card.Width - 1, _card.Height - 1),
-                        16);
-
-                    using var brush = new SolidBrush(Color.White);
-                    using var pen = new Pen(
-                        Color.FromArgb(229, 234, 243));
-
-                    e.Graphics.FillPath(brush, path);
-                    e.Graphics.DrawPath(pen, path);
-                };
-
-                var iconLabel = new Label
-                {
-                    Text = "✦",
-                    Location = new Point(200, 30),
-                    Size = new Size(70, 65),
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Segoe UI Symbol", 28F),
-                    ForeColor = PrimaryColor,
-                    BackColor = Color.FromArgb(238, 242, 255)
-                };
-
-                _titleLabel = new Label
-                {
-                    Text = section,
-                    Location = new Point(30, 112),
-                    Size = new Size(410, 35),
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Segoe UI", 19F, FontStyle.Bold),
-                    ForeColor = TextColor,
-                    BackColor = Color.White
-                };
-
-                var description = new Label
-                {
-                    Text = "This section is a placeholder.\nConnect your service here when it is ready.",
-                    Location = new Point(30, 155),
-                    Size = new Size(410, 55),
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Segoe UI", 9.5F),
-                    ForeColor = MutedColor,
-                    BackColor = Color.White
-                };
-
-                _card.Controls.AddRange(new Control[]
-                {
-                    iconLabel, _titleLabel, description
-                });
-
-                Controls.Add(_card);
-
-                Resize += (_, _) => CenterCard();
-                CenterCard();
-            }
-
-            private void CenterCard()
-            {
-                _card.Location = new Point(
-                    Math.Max(12, (ClientSize.Width - _card.Width) / 2),
-                    Math.Max(12, (ClientSize.Height - _card.Height) / 2));
-            }
-        }
     }
 }
