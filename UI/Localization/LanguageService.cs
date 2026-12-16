@@ -160,9 +160,13 @@ namespace UI.Localization
 
         private static void ApplyRecursive(Control control)
         {
-            control.RightToLeft = IsRightToLeft
-                ? RightToLeft.Yes
-                : RightToLeft.No;
+            // The shell root is laid out manually for RTL;
+            // mirroring it would flip the sidebar back.
+            control.RightToLeft = control.Name == "ShellRoot"
+                ? RightToLeft.No
+                : IsRightToLeft
+                    ? RightToLeft.Yes
+                    : RightToLeft.No;
 
             if (!string.IsNullOrEmpty(control.Text) &&
                 control is not TextBox &&
