@@ -277,7 +277,15 @@ namespace UI.Localization
             }
 
             if (control is DataGridView grid)
+            {
                 grid.RightToLeft = rtl ? RightToLeft.Yes : RightToLeft.No;
+                grid.DefaultCellStyle.Alignment = rtl
+                    ? DataGridViewContentAlignment.MiddleRight
+                    : DataGridViewContentAlignment.MiddleLeft;
+                grid.ColumnHeadersDefaultCellStyle.Alignment = rtl
+                    ? DataGridViewContentAlignment.MiddleRight
+                    : DataGridViewContentAlignment.MiddleLeft;
+            }
         }
 
         // Remember the English source so switching back works.
