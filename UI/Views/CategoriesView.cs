@@ -204,18 +204,9 @@ namespace UI.Views
         {
             try
             {
-                var types = await _service.GetTypesAsync();
-                var statuses = await _service.GetStatusesAsync();
-
-                foreach (var item in types.Concat(statuses))
-                {
-                    item.Name = LanguageService.T(item.Name);
-                    item.Description =
-                        LanguageService.T(item.Description);
-                }
-
-                _typesGrid.DataSource = types;
-                _statusesGrid.DataSource = statuses;
+                _typesGrid.DataSource = await _service.GetTypesAsync();
+                _statusesGrid.DataSource =
+                    await _service.GetStatusesAsync();
                 LanguageService.Apply(this);
                 _statusLabel.Text = LanguageService.T("Categories loaded.");
             }
