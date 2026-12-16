@@ -352,6 +352,8 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -403,6 +405,7 @@ namespace UI.Views
 
                 panel.Controls.Add(text);
                 form.Controls.Add(panel);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
@@ -519,6 +522,8 @@ namespace UI.Views
 
                     form.Close();
                 };
+
+                LanguageService.Apply(form);
 
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
@@ -644,6 +649,8 @@ namespace UI.Views
                     form.Close();
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
@@ -712,6 +719,8 @@ namespace UI.Views
             form.Controls.Add(panel);
             form.AcceptButton = okButton;
 
+            LanguageService.Apply(form);
+
             return form.ShowDialog(FindForm()) == DialogResult.OK
                 ? box.Text
                 : null;
@@ -741,6 +750,8 @@ namespace UI.Views
             panel.Controls.Add(FieldLabel("New password"));
             form.Controls.Add(panel);
             form.AcceptButton = okButton;
+
+            LanguageService.Apply(form);
 
             return form.ShowDialog(FindForm()) == DialogResult.OK
                 ? box.Text
