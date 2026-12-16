@@ -474,13 +474,13 @@ namespace UI.Views
                     ScrollBars = ScrollBars.Vertical,
                     Font = new Font("Segoe UI", 11),
                     Text =
-                        $"User: {user.Username}" + Environment.NewLine +
-                        $"Person: {user.PersonName}" + Environment.NewLine +
-                        $"Group / Role: {user.RoleName}" +
+                        LanguageService.T($"User: {user.Username}") + Environment.NewLine +
+                        LanguageService.T($"Person: {user.PersonName}") + Environment.NewLine +
+                        LanguageService.T($"Group / Role: {user.RoleName}") +
                         Environment.NewLine +
-                        $"Active: {user.IsActive}" + Environment.NewLine +
+                        LanguageService.T($"Active: {user.IsActive}") + Environment.NewLine +
                         Environment.NewLine +
-                        $"Permissions ({user.PermissionCount}):" +
+                        LanguageService.T($"Permissions ({user.PermissionCount}):") +
                         Environment.NewLine +
                         user.AccessSummary.Replace(
                             ", ", Environment.NewLine)
