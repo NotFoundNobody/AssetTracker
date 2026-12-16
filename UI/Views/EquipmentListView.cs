@@ -185,6 +185,8 @@ namespace UI.Views
                 nameof(EquipmentDto.StatusName));
             AddColumn("HolderName", "Current Holder",
                 nameof(EquipmentDto.HolderName));
+            AddColumn("Condition", "Condition",
+                nameof(EquipmentDto.Condition));
 
             _statusLabel = new Label
             {
@@ -496,9 +498,8 @@ namespace UI.Views
                         HandoverPrinter.Print(
                             form, item.Person,
                             new List<EquipmentDto> { asset },
-                            descriptionBox.Text +
-                            " | " + LanguageService.T("Condition") +
-                            ": " + LanguageService.T(
+                            descriptionBox.Text,
+                            LanguageService.T(
                                 conditionCombo.Text));
                     }
                     catch (Exception ex)
@@ -561,9 +562,8 @@ namespace UI.Views
                         var result = await _transactionService.AssignAsync(
                             equipment.EquipmentID,
                             item.Person.PersonID.Value,
-                            descriptionBox.Text +
-                            " | " + LanguageService.T("Condition") +
-                            ": " + LanguageService.T(
+                            descriptionBox.Text,
+                            LanguageService.T(
                                 conditionCombo.Text));
 
                         if (!result.Success)
