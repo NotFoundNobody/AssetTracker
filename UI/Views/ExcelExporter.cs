@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,17 +16,26 @@ namespace UI.Views
         {
             var rows = new List<List<string>>();
 
-            rows.Add(grid.Columns
+            var columns = grid.Columns
                 .Cast<DataGridViewColumn>()
-                .Select(c => c.HeaderText)
-                .ToList());
+                .Where(c => c.Visible)
+                .OrderBy(c => c.DisplayIndex)
+                .ToList();
+
+            rows.Add(columns.Select(c => c.HeaderText).ToList());
+
+            int rowNumber = 1;
 
             foreach (DataGridViewRow row in grid.Rows)
             {
-                rows.Add(row.Cells
-                    .Cast<DataGridViewCell>()
-                    .Select(c => c.Value?.ToString() ?? string.Empty)
-                    .ToList());
+                if (!row.Visible)
+                    continue;
+
+                rows.Add(columns.Select(c =>
+                    c.Name == "Row"
+                        ? (rowNumber++).ToString()
+                        : row.Cells[c.Index].FormattedValue?.ToString()
+                          ?? string.Empty).ToList());
             }
 
             ExportRows(rows, filePath);
