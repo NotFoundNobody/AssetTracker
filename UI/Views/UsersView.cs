@@ -254,8 +254,22 @@ namespace UI.Views
         {
             try
             {
-                _usersGrid.DataSource = await _userService.GetUsersAsync();
-                _rolesGrid.DataSource = await _userService.GetRolesAsync();
+                var users = await _userService.GetUsersAsync();
+                var roles = await _userService.GetRolesAsync();
+
+                foreach (var user in users)
+                    user.RoleName = LanguageService.T(user.RoleName);
+
+                foreach (var role in roles)
+                {
+                    role.Name = LanguageService.T(role.Name);
+                    role.Description =
+                        LanguageService.T(role.Description);
+                }
+
+                _usersGrid.DataSource = users;
+                _rolesGrid.DataSource = roles;
+                LanguageService.Apply(this);
                 _statusLabel.Text = LanguageService.T("Users and roles loaded.");
             }
             catch (Exception ex)
