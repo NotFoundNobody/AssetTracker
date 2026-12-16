@@ -73,7 +73,9 @@ namespace UI.Localization
                 ? Languages[code!.Trim()]
                 : Languages[DefaultCode];
 
-            ApplyToAllOpenForms();
+            // No apply here: this runs right before the main
+            // form is created, and applying to the hidden login
+            // form crashed ShowDialog. frmMain applies itself.
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
 
