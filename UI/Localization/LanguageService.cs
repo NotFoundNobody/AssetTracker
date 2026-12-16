@@ -139,20 +139,10 @@ namespace UI.Localization
                 return;
 
             _applying = true;
+            root.SuspendLayout();
 
             try
             {
-                if (root is Form form)
-                {
-                    form.RightToLeft = IsRightToLeft
-                        ? RightToLeft.Yes
-                        : RightToLeft.No;
-                    // Never mirror form layout: it crashes the
-                    // custom shell on ShowDialog. The shell and
-                    // controls handle RTL manually.
-                    form.Text = TranslateKeepingOriginal(form, form.Text);
-                }
-
                 ApplyRecursive(root);
             }
             catch (Exception ex)
@@ -161,6 +151,7 @@ namespace UI.Localization
             }
             finally
             {
+                root.ResumeLayout(false);
                 _applying = false;
             }
         }
@@ -169,18 +160,26 @@ namespace UI.Localization
         {
             // The shell root is laid out manually for RTL;
             // mirroring it would flip the sidebar back.
-            control.RightToLeft = control.Name == "ShellRoot"
+            // Never mirror form layout: it crashes the custom
+            // shell on ShowDialog. RTL is handled manually.
+            var direction = control.Name == "ShellRoot"
                 ? RightToLeft.No
                 : IsRightToLeft
                     ? RightToLeft.Yes
                     : RightToLeft.No;
 
+            if (control.RightToLeft != direction)
+                control.RightToLeft = direction;
+
             if (!string.IsNullOrEmpty(control.Text) &&
                 control is not TextBox &&
                 control is not ComboBox)
             {
-                control.Text =
+                string translated =
                     TranslateKeepingOriginal(control, control.Text);
+
+                if (translated != control.Text)
+                    control.Text = translated;
             }
 
             if (control is TextBox textBox &&
@@ -198,7 +197,10 @@ namespace UI.Localization
                     string original =
                         column.Tag as string ?? column.HeaderText;
                     column.Tag = original;
-                    column.HeaderText = T(original);
+                    string header = T(original);
+
+                    if (header != column.HeaderText)
+                        column.HeaderText = header;
                 }
             }
 
