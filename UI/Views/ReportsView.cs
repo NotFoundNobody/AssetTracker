@@ -779,18 +779,29 @@ namespace UI.Views
 
                 var builder = new StringBuilder();
 
+                var columns = _grid.Columns
+                    .Cast<DataGridViewColumn>()
+                    .Where(c => c.Visible)
+                    .OrderBy(c => c.DisplayIndex)
+                    .ToList();
+
                 builder.AppendLine(string.Join(",",
-                    _grid.Columns
-                        .Cast<DataGridViewColumn>()
-                        .Select(c => Escape(c.HeaderText))));
+                    columns.Select(c => Escape(c.HeaderText))));
+
+                int rowNumber = 1;
 
                 foreach (DataGridViewRow row in _grid.Rows)
                 {
+                    if (!row.Visible)
+                        continue;
+
                     builder.AppendLine(string.Join(",",
-                        row.Cells
-                            .Cast<DataGridViewCell>()
-                            .Select(c => Escape(
-                                c.Value?.ToString() ?? string.Empty))));
+                        columns.Select(c => Escape(
+                            c.Name == "Row"
+                                ? (rowNumber++).ToString()
+                                : row.Cells[c.Index]
+                                      .FormattedValue?.ToString()
+                                  ?? string.Empty))));
                 }
 
                 // UTF-8 BOM so Excel opens Persian text correctly.
