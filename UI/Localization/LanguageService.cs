@@ -173,7 +173,11 @@ namespace UI.Localization
             // mirroring it would flip the sidebar back.
             // Never mirror form layout: it crashes the custom
             // shell on ShowDialog. RTL is handled manually.
-            var direction = control.Name == "ShellRoot"
+            // Flow panels get direction from FlowDirection;
+            // RightToLeft on them too would flip them back.
+            var direction = control.Name == "ShellRoot" ||
+                            control is FlowLayoutPanel ||
+                            control is Label
                 ? RightToLeft.No
                 : IsRightToLeft
                     ? RightToLeft.Yes
@@ -285,6 +289,16 @@ namespace UI.Localization
                 grid.ColumnHeadersDefaultCellStyle.Alignment = rtl
                     ? DataGridViewContentAlignment.MiddleRight
                     : DataGridViewContentAlignment.MiddleLeft;
+
+                foreach (DataGridViewColumn column in grid.Columns)
+                {
+                    column.DefaultCellStyle.Alignment = rtl
+                        ? DataGridViewContentAlignment.MiddleRight
+                        : DataGridViewContentAlignment.MiddleLeft;
+                    column.HeaderCell.Style.Alignment = rtl
+                        ? DataGridViewContentAlignment.MiddleRight
+                        : DataGridViewContentAlignment.MiddleLeft;
+                }
             }
         }
 
