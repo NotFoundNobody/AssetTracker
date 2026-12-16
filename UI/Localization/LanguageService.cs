@@ -231,8 +231,53 @@ namespace UI.Localization
                 }
             }
 
+            ApplyLayout(control);
+
             foreach (Control child in control.Controls)
                 ApplyRecursive(child);
+        }
+
+        // Principled layout per language: flow panels run
+        // right-to-left in Persian, labels and inputs align
+        // to the reading side, grids mirror their columns.
+        private static void ApplyLayout(Control control)
+        {
+            bool rtl = IsRightToLeft;
+
+            if (control is FlowLayoutPanel flow &&
+                flow.FlowDirection is FlowDirection.LeftToRight
+                    or FlowDirection.RightToLeft)
+            {
+                flow.FlowDirection = rtl
+                    ? FlowDirection.RightToLeft
+                    : FlowDirection.LeftToRight;
+            }
+
+            if (control is Label label &&
+                label.TextAlign is ContentAlignment.MiddleLeft
+                    or ContentAlignment.MiddleRight
+                    or ContentAlignment.TopLeft
+                    or ContentAlignment.TopRight)
+            {
+                bool top = label.TextAlign is ContentAlignment.TopLeft
+                    or ContentAlignment.TopRight;
+
+                label.TextAlign = rtl
+                    ? top ? ContentAlignment.TopRight
+                          : ContentAlignment.MiddleRight
+                    : top ? ContentAlignment.TopLeft
+                          : ContentAlignment.MiddleLeft;
+            }
+
+            if (control is TextBox textBox)
+            {
+                textBox.TextAlign = rtl
+                    ? HorizontalAlignment.Right
+                    : HorizontalAlignment.Left;
+            }
+
+            if (control is DataGridView grid)
+                grid.RightToLeft = rtl ? RightToLeft.Yes : RightToLeft.No;
         }
 
         // Remember the English source so switching back works.
