@@ -1063,14 +1063,12 @@ namespace UI.Forms
                 WireClick(_metrics[2], _onShowAssets);
                 WireClick(_metrics[3], _onManagePeople);
 
-                WireClick(_trendCard, _onShowAssets);
                 WireClick(_statusCard, _onShowAssets);
                 WireClick(_activityCard, _onShowAssets);
 
                 foreach (MetricCard metric in _metrics)
                     metric.Cursor = Cursors.Hand;
 
-                _trendCard.Cursor = Cursors.Hand;
                 _statusCard.Cursor = Cursors.Hand;
                 _activityCard.Cursor = Cursors.Hand;
 
@@ -1078,13 +1076,18 @@ namespace UI.Forms
                 _toolTip.SetToolTip(_metrics[1], "Open assets");
                 _toolTip.SetToolTip(_metrics[2], "Open assets");
                 _toolTip.SetToolTip(_metrics[3], "Open people");
-                _toolTip.SetToolTip(_trendCard, "Open assets");
                 _toolTip.SetToolTip(_statusCard, "Open assets");
                 _toolTip.SetToolTip(_activityCard, "Open assets");
             }
 
             private static void WireClick(Control control, Action action)
             {
+                if (control is ComboBox or Button or TextBox or
+                    DataGridView or BarChartPanel)
+                {
+                    return;
+                }
+
                 control.Cursor = Cursors.Hand;
                 control.Click += (_, _) => action();
 
@@ -1811,6 +1814,7 @@ namespace UI.Forms
             private string[] _labels = Array.Empty<string>();
             private int[] _values = Array.Empty<int>();
             private int _selectedIndex = -1;
+            private int _hoverIndex = -1;
 
             public event EventHandler? BarSelected;
             public string SelectedLabel =>
@@ -1823,6 +1827,32 @@ namespace UI.Forms
                 _labels = labels;
                 _values = values;
                 _selectedIndex = -1;
+                Invalidate();
+            }
+
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+
+                if (_values.Length == 0)
+                    return;
+
+                float step = (Width - 50) / (float)_values.Length;
+                int index = (int)((e.X - 38) / step);
+                index = index < 0 || index >= _values.Length ? -1 : index;
+
+                if (index != _hoverIndex)
+                {
+                    _hoverIndex = index;
+                    Cursor = index >= 0 ? Cursors.Hand : Cursors.Default;
+                    Invalidate();
+                }
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                _hoverIndex = -1;
                 Invalidate();
             }
 
@@ -1932,15 +1962,20 @@ namespace UI.Forms
                         barBounds, Math.Min(7, barWidth / 2));
 
                     bool selected = i == _selectedIndex;
+                    bool hovered = i == _hoverIndex;
 
                     using var gradient = new LinearGradientBrush(
                         barBounds,
                         selected
                             ? Color.FromArgb(245, 158, 11)
-                            : Color.FromArgb(103, 131, 250),
+                            : hovered
+                                ? Color.FromArgb(129, 154, 252)
+                                : Color.FromArgb(103, 131, 250),
                         selected
                             ? Color.FromArgb(217, 119, 6)
-                            : Color.FromArgb(65, 96, 225),
+                            : hovered
+                                ? Color.FromArgb(79, 112, 235)
+                                : Color.FromArgb(65, 96, 225),
                         LinearGradientMode.Vertical);
 
                     e.Graphics.FillPath(gradient, barPath);
