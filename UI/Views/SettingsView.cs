@@ -1,0 +1,420 @@
+﻿using Core.Models;
+using Microsoft.Extensions.DependencyInjection;
+using Services.Interfaces;
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace UI.Views
+{
+    // Backup, restore, logs, and account settings.
+    public class SettingsView : UserControl
+    {
+        private readonly Label _statusLabel;
+        private readonly TextBox _logBox;
+
+        private string DatabasePath => Path.Combine(
+            AppContext.BaseDirectory, "Database", "assettracker.db");
+
+        private string LogsFolder => Path.Combine(
+            AppContext.BaseDirectory, "Logs");
+
+        public SettingsView()
+        {
+            Dock = DockStyle.Fill;
+            BackColor = Color.FromArgb(245, 247, 250);
+            Padding = new Padding(24);
+
+            var title = new Label
+            {
+                Text = "Settings",
+                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                ForeColor = Color.FromArgb(45, 55, 72),
+                Dock = DockStyle.Top,
+                Height = 52
+            };
+
+            var info = new Label
+            {
+                Text =
+                    $"Signed in as {CurrentUserContext.DisplayName} " +
+                    $"({CurrentUserContext.Username}) - " +
+                    string.Join(", ", CurrentUserContext.Roles) +
+                    Environment.NewLine +
+                    $"Database: {DatabasePath}",
+                Font = new Font("Segoe UI", 10),
+                ForeColor = Color.Gray,
+                Dock = DockStyle.Top,
+                Height = 48
+            };
+
+            var buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 96,
+                WrapContents = true
+            };
+
+            var backupButton = CreateButton(
+                "Backup Database", Color.FromArgb(39, 174, 96));
+            var restoreButton = CreateButton(
+                "Restore Database", Color.FromArgb(222, 147, 56));
+            var logsButton = CreateButton(
+                "Open Logs Folder", Color.FromArgb(55, 100, 190));
+            var passwordButton = CreateButton(
+                "Change My Password", Color.FromArgb(139, 90, 210));
+            var refreshLogButton = CreateButton(
+                "Refresh Log View", Color.FromArgb(100, 116, 139));
+
+            backupButton.Visible =
+                CurrentUserContext.Has("System.Settings");
+            restoreButton.Visible =
+                CurrentUserContext.Has("System.Settings");
+
+            backupButton.Click += (_, _) => Backup();
+            restoreButton.Click += (_, _) => Restore();
+            logsButton.Click += (_, _) => OpenLogs();
+            passwordButton.Click += (_, _) => ChangePassword();
+            refreshLogButton.Click += (_, _) => LoadRecentLog();
+
+            buttons.Controls.AddRange(new Control[]
+            {
+                backupButton, restoreButton, logsButton,
+                passwordButton, refreshLogButton
+            });
+
+            var logTitle = new Label
+            {
+                Text = "Recent activity (audit log)",
+                Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                ForeColor = Color.FromArgb(45, 55, 72),
+                Dock = DockStyle.Top,
+                Height = 34
+            };
+
+            _logBox = new TextBox
+            {
+                Dock = DockStyle.Fill,
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Both,
+                Font = new Font("Consolas", 9),
+                BackColor = Color.White
+            };
+
+            _statusLabel = new Label
+            {
+                Text = "Ready",
+                Font = new Font("Segoe UI", 9),
+                ForeColor = Color.Gray,
+                Dock = DockStyle.Bottom,
+                Height = 28
+            };
+
+            Controls.Add(_logBox);
+            Controls.Add(_statusLabel);
+            Controls.Add(logTitle);
+            Controls.Add(buttons);
+            Controls.Add(info);
+            Controls.Add(title);
+
+            Load += (_, _) => LoadRecentLog();
+        }
+
+        private Button CreateButton(string text, Color color)
+        {
+            return new Button
+            {
+                Text = text,
+                Width = 175,
+                Height = 36,
+                Margin = new Padding(0, 0, 10, 10),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = color,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false
+            };
+        }
+
+        private void Backup()
+        {
+            try
+            {
+                if (!File.Exists(DatabasePath))
+                {
+                    _statusLabel.Text = "Database file was not found.";
+                    return;
+                }
+
+                using var dialog = new SaveFileDialog
+                {
+                    Filter = "SQLite database (*.db)|*.db",
+                    FileName =
+                        $"assettracker-backup-{DateTime.Now:yyyyMMdd-HHmm}.db"
+                };
+
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                    return;
+
+                File.Copy(DatabasePath, dialog.FileName, overwrite: true);
+                _statusLabel.Text = $"Backup saved to {dialog.FileName}";
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Backup database");
+                _statusLabel.Text = "Backup failed. Check the Logs folder.";
+            }
+        }
+
+        private void Restore()
+        {
+            try
+            {
+                var answer = MessageBox.Show(
+                    "Restoring replaces the current database.\n" +
+                    "The app must be restarted afterwards. Continue?",
+                    "Restore Database",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (answer != DialogResult.Yes)
+                    return;
+
+                using var dialog = new OpenFileDialog
+                {
+                    Filter = "SQLite database (*.db)|*.db"
+                };
+
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                    return;
+
+                // Keep a safety copy of the current database first.
+                if (File.Exists(DatabasePath))
+                {
+                    File.Copy(
+                        DatabasePath,
+                        DatabasePath + ".before-restore",
+                        overwrite: true);
+                }
+
+                File.Copy(dialog.FileName, DatabasePath, overwrite: true);
+
+                _statusLabel.Text =
+                    "Database restored. Please restart the app.";
+
+                MessageBox.Show(
+                    "Database restored. Please close and reopen the app.",
+                    "AssetTracker",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Restore database");
+                _statusLabel.Text = "Restore failed. Check the Logs folder.";
+            }
+        }
+
+        private void OpenLogs()
+        {
+            try
+            {
+                Directory.CreateDirectory(LogsFolder);
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = LogsFolder,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Open logs folder");
+                _statusLabel.Text = "Could not open the Logs folder.";
+            }
+        }
+
+        private void ChangePassword()
+        {
+            try
+            {
+                using var form = new ChangePasswordForm();
+                form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Change password dialog");
+            }
+        }
+
+        private void LoadRecentLog()
+        {
+            try
+            {
+                if (!Directory.Exists(LogsFolder))
+                {
+                    _logBox.Text = "No logs yet.";
+                    return;
+                }
+
+                var latest = new DirectoryInfo(LogsFolder)
+                    .GetFiles("app-*.log")
+                    .OrderByDescending(f => f.LastWriteTime)
+                    .FirstOrDefault();
+
+                if (latest == null)
+                {
+                    _logBox.Text = "No logs yet.";
+                    return;
+                }
+
+                // Read with sharing so the running app can keep writing.
+                using var stream = new FileStream(
+                    latest.FullName,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite);
+
+                using var reader = new StreamReader(stream);
+                string text = reader.ReadToEnd();
+
+                var lines = text.Split(
+                    new[] { "\r\n", "\n" },
+                    StringSplitOptions.None);
+
+                _logBox.Text = string.Join(
+                    Environment.NewLine,
+                    lines.TakeLast(200));
+
+                _logBox.SelectionStart = _logBox.Text.Length;
+                _logBox.ScrollToCaret();
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Load log view");
+                _logBox.Text = "Could not read the log file.";
+            }
+        }
+    }
+
+    // Small dialog used at login (forced change) and from Settings.
+    public class ChangePasswordForm : Form
+    {
+        public bool PasswordChanged { get; private set; }
+
+        public ChangePasswordForm()
+        {
+            Text = "Change Password";
+            ClientSize = new Size(460, 360);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+
+            var currentBox = CreatePasswordBox();
+            var newBox = CreatePasswordBox();
+            var confirmBox = CreatePasswordBox();
+
+            var saveButton = new Button
+            {
+                Text = "Change Password",
+                Dock = DockStyle.Bottom,
+                Height = 42,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(55, 100, 190),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false
+            };
+
+            var panel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(24)
+            };
+
+            panel.Controls.Add(saveButton);
+            panel.Controls.Add(confirmBox);
+            panel.Controls.Add(FieldLabel("Confirm new password"));
+            panel.Controls.Add(newBox);
+            panel.Controls.Add(FieldLabel("New password"));
+            panel.Controls.Add(currentBox);
+            panel.Controls.Add(FieldLabel("Current password"));
+
+            Controls.Add(panel);
+
+            saveButton.Click += async (_, _) =>
+            {
+                try
+                {
+                    if (newBox.Text != confirmBox.Text)
+                    {
+                        MessageBox.Show(
+                            "New password and confirmation do not match.",
+                            "AssetTracker",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    saveButton.Enabled = false;
+
+                    var userService = Program.ServiceProvider!
+                        .GetRequiredService<IUserService>();
+
+                    var result = await userService.ChangeOwnPasswordAsync(
+                        currentBox.Text, newBox.Text);
+
+                    if (!result.Success)
+                    {
+                        MessageBox.Show(
+                            result.Error ?? "Change failed.",
+                            "AssetTracker",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        saveButton.Enabled = true;
+                        return;
+                    }
+
+                    PasswordChanged = true;
+                    Close();
+                }
+                catch (Exception ex)
+                {
+                    Program.LogException(ex, "Change password");
+                    saveButton.Enabled = true;
+                }
+            };
+        }
+
+        private TextBox CreatePasswordBox()
+        {
+            return new TextBox
+            {
+                Dock = DockStyle.Top,
+                Height = 32,
+                Font = new Font("Segoe UI", 11),
+                UseSystemPasswordChar = true
+            };
+        }
+
+        private Label FieldLabel(string text)
+        {
+            return new Label
+            {
+                Text = text,
+                Dock = DockStyle.Top,
+                Height = 24,
+                Font = new Font("Segoe UI", 9, FontStyle.Bold)
+            };
+        }
+    }
+}
