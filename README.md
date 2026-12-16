@@ -1,4 +1,6 @@
 <div align="center">
+  <img src="docs/assets/icon.png" alt="AssetTracker icon" width="96" />
+  <br />
   <img src="docs/assets/assettracker-banner.svg" alt="AssetTracker — asset and people management dashboard concept" width="100%" />
 
   <h1>AssetTracker</h1>
@@ -31,7 +33,11 @@
 
 The application targets **.NET 10 for Windows** and uses a local SQLite database file. Data access is handled by the `Data` class library, while application service methods are organized in `Services`. The WinForms UI calls these services directly; there is no separate API or backend server.
 
-> **Current implementation status:** All main flows are connected to live data. The dashboard shows real metrics and charts, and Assets, Categories, Users & Roles, Reports, and Settings are fully working pages. Access is permission-based: users only see and use what their role allows.
+> **Current implementation status:** All main flows are connected to live data. The dashboard shows real metrics and charts, and Assets, Categories, Users & Roles, Reports, and Settings are fully working pages. The interface is bilingual (English/Persian with full RTL and Jalali dates), each user has a separate My profile page, and security includes login lockout, idle session lock, audit logging, and AES-encrypted backups. Access is permission-based: users only see and use what their role allows.
+
+## Download
+
+Every merge to `master` automatically builds a compressed Windows installer and publishes it in [Releases](https://github.com/NotFoundNobody/AssetTracker/releases) as `AssetTracker-v<version>-setup.exe`. Download it, run it, and AssetTracker installs (or updates in place) with a Start menu and optional desktop shortcut. No .NET installation is required, and the release contains only the installer, not the source code.
 
 ## Features
 
@@ -103,7 +109,27 @@ The application targets **.NET 10 for Windows** and uses a local SQLite database
     </td>
     <td width="50%" valign="top">
       <h3>Settings, backup, and logs</h3>
-      Back up and restore the SQLite database, open the logs folder, change your password, and review recent activity from the audit log view. Errors are logged to daily files instead of closing the app.
+      AES-encrypted database backup and restore, logs folder, and audit log view. Errors are logged to daily files instead of closing the app.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>My profile</h3>
+      Separate from Settings: edit your own name and cell phone, change your password, and pick your display language. Language is saved per user, outside the database.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Persian / English</h3>
+      Full translation loop with right-to-left layout and Jalali dates in Persian. Database data is shown exactly as stored; only fixed app texts translate.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Security</h3>
+      Login lockout after repeated failures, idle session lock, single running copy, stronger password policy with BCrypt cost 12, and audit lines that record who did each action.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Automatic releases</h3>
+      A GitHub Actions workflow builds a compressed single-file app and an Inno Setup installer on every merge and publishes it to Releases.
     </td>
   </tr>
 </table>
