@@ -1,3 +1,4 @@
+﻿using Core.Models;
 using Microsoft.Extensions.Logging;
 using System;
 using System.IO;
@@ -62,9 +63,14 @@ namespace UI.Logging
 
                 string message = formatter(state, exception);
 
+                string actor = string.IsNullOrEmpty(
+                    CurrentUserContext.Username)
+                    ? "-"
+                    : CurrentUserContext.Username;
+
                 Write(
                     $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} " +
-                    $"[{logLevel}] {categoryName}: {message}" +
+                    $"[{logLevel}] [{actor}] {categoryName}: {message}" +
                     (exception == null
                         ? string.Empty
                         : Environment.NewLine + exception));
