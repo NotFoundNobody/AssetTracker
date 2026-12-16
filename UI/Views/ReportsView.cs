@@ -238,7 +238,7 @@ namespace UI.Views
                             {
                                 e.EquipmentAssetNumber,
                                 e.Name,
-                                e.TypeName,
+                                TypeName = LanguageService.T(e.TypeName),
                                 e.HolderName,
                                 e.AssignedAt
                             })
@@ -261,8 +261,17 @@ namespace UI.Views
                             .OrderByDescending(r => r.Count)
                             .ToList();
 
+                        foreach (var item in history)
+                            item.ModeName = LanguageService.T(item.ModeName);
+
                         _grid.DataSource = history;
                         break;
+                }
+
+                foreach (var row in _chartData)
+                {
+                    row.Name = LanguageService.T(row.Name);
+                    row.Detail = LanguageService.T(row.Detail);
                 }
 
                 LanguageService.Apply(this);
