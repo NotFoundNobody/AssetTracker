@@ -13,12 +13,35 @@ public class AuthenticationService(
     AppDbContext context,
     ILogger<AuthenticationService> logger) : IAuthenticationService
 {
+    // Brute-force guard: lock a username after repeated failures.
+    private static readonly Dictionary<string, (int Count, DateTime Until)>
+        Failures = new();
+    private static readonly object FailuresLock = new();
+
     public async Task<User?> Login(LoginRequest login)
     {
         try
         {
-            if (login == null)
+            if (login == null ||
+                string.IsNullOrWhiteSpace(login.Username) ||
+                string.IsNullOrEmpty(login.Password))
+            {
                 return null;
+            }
+
+            string key = login.Username.Trim().ToLowerInvariant();
+
+            lock (FailuresLock)
+            {
+                if (Failures.TryGetValue(key, out var state) &&
+                    state.Until > DateTime.UtcNow)
+                {
+                    logger.LogWarning(
+                        "Locked account tried to sign in: {Username}.",
+                        login.Username);
+                    return null;
+                }
+            }
 
             var user = await context.Users
                 .FirstOrDefaultAsync(x => x.Username == login.Username);
@@ -26,6 +49,17 @@ public class AuthenticationService(
             if (user is null ||
                 !BCrypt.Net.BCrypt.Verify(login.Password, user.PasswordHash))
             {
+                lock (FailuresLock)
+                {
+                    int count = Failures.TryGetValue(key, out var state)
+                        ? state.Count + 1
+                        : 1;
+
+                    Failures[key] = count >= 5
+                        ? (0, DateTime.UtcNow.AddMinutes(5))
+                        : (count, DateTime.MinValue);
+                }
+
                 logger.LogWarning(
                     "Failed login attempt for {Username}.", login.Username);
                 return null;
@@ -67,6 +101,9 @@ public class AuthenticationService(
             // Force a password change while the seed password is in use.
             CurrentUserContext.MustChangePassword =
                 login.Password == Data.Seed.SeedData.DefaultAdminPassword;
+
+            lock (FailuresLock)
+                Failures.Remove(key);
 
             logger.LogInformation(
                 "User signed in: {Username}.", login.Username);

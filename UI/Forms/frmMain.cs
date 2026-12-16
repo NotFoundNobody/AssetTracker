@@ -61,6 +61,41 @@ namespace UI.Forms
             _root.RightToLeft = RightToLeft.No;
 
             ShowDashboard();
+            StartIdleWatch();
+        }
+
+        private System.Windows.Forms.Timer? _idleTimer;
+        private DateTime _lastActivity = DateTime.Now;
+
+        // Lock the session after 15 idle minutes.
+        private void StartIdleWatch()
+        {
+            try
+            {
+                _idleTimer = new System.Windows.Forms.Timer
+                {
+                    Interval = 30000
+                };
+
+                _idleTimer.Tick += (_, _) =>
+                {
+                    if ((DateTime.Now - _lastActivity).TotalMinutes < 15)
+                        return;
+
+                    _idleTimer?.Stop();
+                    Program.UserData = null;
+                    CurrentUserContext.Clear();
+                    Close();
+                };
+
+                MouseMove += (_, _) => _lastActivity = DateTime.Now;
+                KeyDown += (_, _) => _lastActivity = DateTime.Now;
+                _idleTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Start idle watch");
+            }
         }
 
         private void BuildShell()
@@ -280,6 +315,9 @@ namespace UI.Forms
             AddNavigation(navPanel, "reports", "Reports", "◷",
                 ShowReports);
 
+            AddNavigation(navPanel, "profile", "My profile", "☺",
+                ShowProfile);
+
             AddNavigation(navPanel, "settings", "Settings", "⚙",
                 ShowSettings);
 
@@ -294,8 +332,15 @@ namespace UI.Forms
                 CurrentUserContext.Has("User.View");
             _navButtons["reports"].Visible =
                 CurrentUserContext.Has("Report.View");
+            _navButtons["profile"].Visible =
+                CurrentUserContext.Has("Profile.View");
+
+            // Settings is infrastructure only.
             _navButtons["settings"].Visible =
-                CurrentUserContext.Has("System.Settings");
+                CurrentUserContext.Has("System.Settings") ||
+                CurrentUserContext.Has("System.Backup") ||
+                CurrentUserContext.Has("System.Restore") ||
+                CurrentUserContext.Has("System.AuditLog");
 
             var footerPanel = new Panel
             {
@@ -691,9 +736,17 @@ namespace UI.Forms
             ShowView(new ReportsView());
         }
 
+        private void ShowProfile()
+        {
+            SetPage("My profile", "Your info and password");
+            SetActiveNavigation("profile");
+
+            ShowView(new ProfileView());
+        }
+
         private void ShowSettings()
         {
-            SetPage("Settings", "Backup, logs, and account");
+            SetPage("Settings", "Backup, logs, and infrastructure");
             SetActiveNavigation("settings");
 
             ShowView(new SettingsView());
@@ -979,8 +1032,13 @@ namespace UI.Forms
                 _chartDetailLabel.BringToFront();
                 _trendCard.Resize += (_, _) =>
                 {
+                    // Opposite side from the card title.
                     _chartRangeCombo.Location = new Point(
-                        Math.Max(20, _trendCard.ClientSize.Width - 135), 14);
+                        LanguageService.IsRightToLeft
+                            ? 17
+                            : Math.Max(20,
+                                _trendCard.ClientSize.Width - 135),
+                        14);
                     _chartDetailLabel.Location = new Point(20,
                         Math.Max(70, _trendCard.ClientSize.Height - 24));
                 };
@@ -1112,7 +1170,7 @@ namespace UI.Forms
             private async Task LoadDashboardAsync()
             {
                 _refreshButton.Enabled = false;
-                _refreshButton.Text = "Loading...";
+                _refreshButton.Text = LanguageService.T("Loading...");
 
                 try
                 {
@@ -1181,7 +1239,7 @@ namespace UI.Forms
                     if (IsDisposed)
                         return;
 
-                    _rangeLabel.Text = "COULD NOT LOAD LIVE DATA";
+                    _rangeLabel.Text = LanguageService.T("COULD NOT LOAD LIVE DATA");
 
                     SetRecentActivities(new List<RecentActivityDto>
                     {
@@ -1198,7 +1256,7 @@ namespace UI.Forms
                     if (!IsDisposed)
                     {
                         _refreshButton.Enabled = true;
-                        _refreshButton.Text = "↻  Refresh";
+                        _refreshButton.Text = LanguageService.T("↻  Refresh");
                     }
                 }
             }

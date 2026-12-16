@@ -39,6 +39,18 @@ namespace UI.Forms
             Font = new Font("Segoe UI", 10F);
             KeyPreview = true;
 
+            // Login always starts in the default language;
+            // the saved user language loads after sign-in.
+            VisibleChanged += (_, _) =>
+            {
+                if (Visible && !_languagePicked &&
+                    LanguageService.Current.Code != "en")
+                {
+                    LanguageService.SetLanguage(
+                        "en", saveForUser: false);
+                }
+            };
+
             // Left brand panel.
             var brand = new Panel
             {
@@ -445,6 +457,7 @@ namespace UI.Forms
                 if (Program.UserData == null && !IsDisposed && !Disposing)
                 {
                     // Signed out: show the login form again.
+                    _languagePicked = false;
                     _usernameBox.Clear();
                     _passwordBox.Clear();
                     _messageLabel.Text = string.Empty;

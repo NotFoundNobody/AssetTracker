@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.IO;
+using System.Security.Cryptography;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -53,61 +54,6 @@ namespace UI.Views
                 Height = 48
             };
 
-            var languagePanel = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 86,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false
-            };
-
-            var languageLabel = new Label
-            {
-                Text = "Display language",
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                AutoSize = true
-            };
-
-            var languageBox = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Width = 220,
-                Font = new Font("Segoe UI", 11)
-            };
-
-            foreach (var language in LanguageService.Supported)
-                languageBox.Items.Add(language.DisplayName);
-
-            languageBox.SelectedIndex =
-                LanguageService.Supported
-                    .ToList()
-                    .FindIndex(l => l.Code == LanguageService.Current.Code);
-
-            languageBox.SelectedIndexChanged += (_, _) =>
-            {
-                if (languageBox.SelectedIndex >= 0 &&
-                    LanguageService.Supported[languageBox.SelectedIndex].Code
-                        != LanguageService.Current.Code)
-                {
-                    LanguageService.SetLanguage(
-                        LanguageService.Supported[languageBox.SelectedIndex].Code,
-                        saveForUser: true);
-                }
-            };
-
-            var languageNote = new Label
-            {
-                Text = "Language is saved for your user only, outside the database.",
-                Font = new Font("Segoe UI", 9),
-                ForeColor = Color.FromArgb(124, 135, 153),
-                AutoSize = true
-            };
-
-            languagePanel.Controls.AddRange(new Control[]
-            {
-                languageLabel, languageBox, languageNote
-            });
-
             var buttons = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -121,30 +67,34 @@ namespace UI.Views
                 "Restore Database", Color.FromArgb(222, 147, 56));
             var logsButton = CreateButton(
                 "Open Logs Folder", Color.FromArgb(55, 100, 190));
-            var passwordButton = CreateButton(
-                "Change My Password", Color.FromArgb(139, 90, 210));
             var refreshLogButton = CreateButton(
                 "Refresh Log View", Color.FromArgb(100, 116, 139));
 
             backupButton.Visible =
+                CurrentUserContext.Has("System.Backup") ||
                 CurrentUserContext.Has("System.Settings");
             restoreButton.Visible =
+                CurrentUserContext.Has("System.Restore") ||
                 CurrentUserContext.Has("System.Settings");
+            logsButton.Visible =
+                CurrentUserContext.Has("System.AuditLog");
+            refreshLogButton.Visible =
+                CurrentUserContext.Has("System.AuditLog");
 
             backupButton.Click += (_, _) => Backup();
             restoreButton.Click += (_, _) => Restore();
             logsButton.Click += (_, _) => OpenLogs();
-            passwordButton.Click += (_, _) => ChangePassword();
             refreshLogButton.Click += (_, _) => LoadRecentLog();
 
             buttons.Controls.AddRange(new Control[]
             {
                 backupButton, restoreButton, logsButton,
-                passwordButton, refreshLogButton
+                refreshLogButton
             });
 
             var logTitle = new Label
             {
+                Visible = CurrentUserContext.Has("System.AuditLog"),
                 Text = "Recent activity (audit log)",
                 Font = new Font("Segoe UI", 13, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
@@ -154,6 +104,7 @@ namespace UI.Views
 
             _logBox = new TextBox
             {
+                Visible = CurrentUserContext.Has("System.AuditLog"),
                 Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
@@ -175,7 +126,6 @@ namespace UI.Views
             Controls.Add(_statusLabel);
             Controls.Add(logTitle);
             Controls.Add(buttons);
-            Controls.Add(languagePanel);
             Controls.Add(info);
             Controls.Add(title);
 
@@ -211,15 +161,15 @@ namespace UI.Views
 
                 using var dialog = new SaveFileDialog
                 {
-                    Filter = "SQLite database (*.db)|*.db",
+                    Filter = "Encrypted backup (*.db.enc)|*.db.enc",
                     FileName =
-                        $"assettracker-backup-{DateTime.Now:yyyyMMdd-HHmm}.db"
+                        $"assettracker-backup-{DateTime.Now:yyyyMMdd-HHmm}.db.enc"
                 };
 
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                     return;
 
-                File.Copy(DatabasePath, dialog.FileName, overwrite: true);
+                EncryptFile(DatabasePath, dialog.FileName);
                 _statusLabel.Text = $"Backup saved to {dialog.FileName}";
             }
             catch (Exception ex)
@@ -245,7 +195,7 @@ namespace UI.Views
 
                 using var dialog = new OpenFileDialog
                 {
-                    Filter = "SQLite database (*.db)|*.db"
+                    Filter = "Encrypted backup (*.db.enc)|*.db.enc|SQLite database (*.db)|*.db"
                 };
 
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
@@ -260,7 +210,11 @@ namespace UI.Views
                         overwrite: true);
                 }
 
-                File.Copy(dialog.FileName, DatabasePath, overwrite: true);
+                if (dialog.FileName.EndsWith(".enc",
+                        StringComparison.OrdinalIgnoreCase))
+                    DecryptFile(dialog.FileName, DatabasePath);
+                else
+                    File.Copy(dialog.FileName, DatabasePath, overwrite: true);
 
                 _statusLabel.Text =
                     "Database restored. Please restart the app.";
@@ -276,6 +230,55 @@ namespace UI.Views
                 Program.LogException(ex, "Restore database");
                 _statusLabel.Text = LanguageService.T("Restore failed. Check the Logs folder.");
             }
+        }
+
+        // Backups are AES-encrypted; the key stays on this PC.
+        private static byte[] BackupKey()
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "AssetTracker");
+            Directory.CreateDirectory(folder);
+            string keyPath = Path.Combine(folder, "backup.key");
+
+            if (File.Exists(keyPath))
+                return Convert.FromBase64String(
+                    File.ReadAllText(keyPath).Trim());
+
+            byte[] key = RandomNumberGenerator.GetBytes(32);
+            File.WriteAllText(keyPath, Convert.ToBase64String(key));
+            return key;
+        }
+
+        private static void EncryptFile(string source, string target)
+        {
+            using var aes = Aes.Create();
+            aes.Key = BackupKey();
+            aes.GenerateIV();
+
+            using var output = File.Create(target);
+            output.Write(aes.IV, 0, aes.IV.Length);
+            using var crypto = new CryptoStream(
+                output, aes.CreateEncryptor(), CryptoStreamMode.Write);
+            using var input = File.OpenRead(source);
+            input.CopyTo(crypto);
+        }
+
+        private static void DecryptFile(string source, string target)
+        {
+            using var input = File.OpenRead(source);
+            byte[] iv = new byte[16];
+            input.ReadExactly(iv);
+
+            using var aes = Aes.Create();
+            aes.Key = BackupKey();
+            aes.IV = iv;
+
+            using var crypto = new CryptoStream(
+                input, aes.CreateDecryptor(), CryptoStreamMode.Read);
+            using var output = File.Create(target);
+            crypto.CopyTo(output);
         }
 
         private void OpenLogs()
@@ -294,20 +297,6 @@ namespace UI.Views
             {
                 Program.LogException(ex, "Open logs folder");
                 _statusLabel.Text = LanguageService.T("Could not open the Logs folder.");
-            }
-        }
-
-        private void ChangePassword()
-        {
-            try
-            {
-                using var form = new ChangePasswordForm();
-                LanguageService.Apply(form);
-                form.ShowDialog(FindForm());
-            }
-            catch (Exception ex)
-            {
-                Program.LogException(ex, "Change password dialog");
             }
         }
 

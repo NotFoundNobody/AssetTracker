@@ -1,6 +1,7 @@
 ﻿using Core.Entities;
 using UI.Localization;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using UI.Logging;
@@ -33,6 +34,21 @@ namespace UI
                 HandleException(e.Exception, "Background task");
                 e.SetObserved();
             };
+
+            // One running copy only: two copies on one
+            // database can corrupt data and bypass checks.
+            using var mutex = new Mutex(
+                true, "AssetTracker.SingleInstance", out bool isFirst);
+
+            if (!isFirst)
+            {
+                LocalizedMessageBox.Show(
+                    "AssetTracker is already running.",
+                    "AssetTracker",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

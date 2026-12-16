@@ -1,4 +1,4 @@
-using Core.DTO;
+﻿using Core.DTO;
 using Core.Models;
 using System;
 using System.Collections.Generic;
@@ -36,6 +36,13 @@ namespace Services.Interfaces
 
         Task<ServiceResult> ChangeOwnPasswordAsync(
             string currentPassword, string newPassword,
+            CancellationToken cancellationToken = default);
+
+        Task<ProfileDto?> GetOwnProfileAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<ServiceResult> UpdateOwnProfileAsync(
+            string firstName, string lastName, string cellPhone,
             CancellationToken cancellationToken = default);
 
         Task<ServiceResult> AssignRoleAsync(

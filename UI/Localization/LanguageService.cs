@@ -73,7 +73,9 @@ namespace UI.Localization
                 ? Languages[code!.Trim()]
                 : Languages[DefaultCode];
 
-            ApplyToAllOpenForms();
+            // No apply here: this runs right before the main
+            // form is created, and applying to the hidden login
+            // form crashed ShowDialog. frmMain applies itself.
             LanguageChanged?.Invoke(null, EventArgs.Empty);
         }
 
@@ -171,7 +173,11 @@ namespace UI.Localization
             // mirroring it would flip the sidebar back.
             // Never mirror form layout: it crashes the custom
             // shell on ShowDialog. RTL is handled manually.
-            var direction = control.Name == "ShellRoot"
+            // Flow panels get direction from FlowDirection;
+            // RightToLeft on them too would flip them back.
+            var direction = control.Name == "ShellRoot" ||
+                            control is FlowLayoutPanel ||
+                            control is Label
                 ? RightToLeft.No
                 : IsRightToLeft
                     ? RightToLeft.Yes
@@ -229,8 +235,71 @@ namespace UI.Localization
                 }
             }
 
+            ApplyLayout(control);
+
             foreach (Control child in control.Controls)
                 ApplyRecursive(child);
+        }
+
+        // Principled layout per language: flow panels run
+        // right-to-left in Persian, labels and inputs align
+        // to the reading side, grids mirror their columns.
+        private static void ApplyLayout(Control control)
+        {
+            bool rtl = IsRightToLeft;
+
+            if (control is FlowLayoutPanel flow &&
+                flow.FlowDirection is FlowDirection.LeftToRight
+                    or FlowDirection.RightToLeft)
+            {
+                flow.FlowDirection = rtl
+                    ? FlowDirection.RightToLeft
+                    : FlowDirection.LeftToRight;
+            }
+
+            if (control is Label label &&
+                label.TextAlign is ContentAlignment.MiddleLeft
+                    or ContentAlignment.MiddleRight
+                    or ContentAlignment.TopLeft
+                    or ContentAlignment.TopRight)
+            {
+                bool top = label.TextAlign is ContentAlignment.TopLeft
+                    or ContentAlignment.TopRight;
+
+                label.TextAlign = rtl
+                    ? top ? ContentAlignment.TopRight
+                          : ContentAlignment.MiddleRight
+                    : top ? ContentAlignment.TopLeft
+                          : ContentAlignment.MiddleLeft;
+            }
+
+            if (control is TextBox textBox)
+            {
+                textBox.TextAlign = rtl
+                    ? HorizontalAlignment.Right
+                    : HorizontalAlignment.Left;
+            }
+
+            if (control is DataGridView grid)
+            {
+                grid.RightToLeft = rtl ? RightToLeft.Yes : RightToLeft.No;
+                grid.DefaultCellStyle.Alignment = rtl
+                    ? DataGridViewContentAlignment.MiddleRight
+                    : DataGridViewContentAlignment.MiddleLeft;
+                grid.ColumnHeadersDefaultCellStyle.Alignment = rtl
+                    ? DataGridViewContentAlignment.MiddleRight
+                    : DataGridViewContentAlignment.MiddleLeft;
+
+                foreach (DataGridViewColumn column in grid.Columns)
+                {
+                    column.DefaultCellStyle.Alignment = rtl
+                        ? DataGridViewContentAlignment.MiddleRight
+                        : DataGridViewContentAlignment.MiddleLeft;
+                    column.HeaderCell.Style.Alignment = rtl
+                        ? DataGridViewContentAlignment.MiddleRight
+                        : DataGridViewContentAlignment.MiddleLeft;
+                }
+            }
         }
 
         // Remember the English source so switching back works.

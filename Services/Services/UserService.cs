@@ -154,10 +154,11 @@ namespace Services
                     return ServiceResult.Fail("Username is required.");
 
                 if (string.IsNullOrWhiteSpace(password) ||
-                    password.Length < 6)
+                    password.Length < 8 ||
+                    IsCommonPassword(password))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 6 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 if (await context.Users.AnyAsync(
@@ -179,7 +180,7 @@ namespace Services
                 {
                     UserID = Guid.CreateVersion7(),
                     Username = username.Trim(),
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 12),
                     IsActive = true,
                     PersonID = personId,
                     Person = null!
@@ -261,10 +262,11 @@ namespace Services
                 }
 
                 if (string.IsNullOrWhiteSpace(newPassword) ||
-                    newPassword.Length < 6)
+                    newPassword.Length < 8 ||
+                    IsCommonPassword(newPassword))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 6 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 var user = await context.Users.FirstOrDefaultAsync(
@@ -274,7 +276,7 @@ namespace Services
                     return ServiceResult.Fail("User was not found.");
 
                 user.PasswordHash =
-                    BCrypt.Net.BCrypt.HashPassword(newPassword);
+                    BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
 
                 await context.SaveChangesAsync(cancellationToken);
 
@@ -296,10 +298,11 @@ namespace Services
                     return ServiceResult.Fail("You are not signed in.");
 
                 if (string.IsNullOrWhiteSpace(newPassword) ||
-                    newPassword.Length < 6)
+                    newPassword.Length < 8 ||
+                    IsCommonPassword(newPassword))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 6 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 var user = await context.Users.FirstOrDefaultAsync(
@@ -317,7 +320,7 @@ namespace Services
                 }
 
                 user.PasswordHash =
-                    BCrypt.Net.BCrypt.HashPassword(newPassword);
+                    BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
 
                 await context.SaveChangesAsync(cancellationToken);
                 CurrentUserContext.MustChangePassword = false;
@@ -327,6 +330,111 @@ namespace Services
 
                 return ServiceResult.Ok();
             });
+        }
+
+        public async Task<ProfileDto?> GetOwnProfileAsync(
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (CurrentUserContext.UserID == null)
+                    return null;
+
+                var user = await context.Users
+                    .Include(u => u.Person)
+                    .FirstOrDefaultAsync(
+                        u => u.UserID == CurrentUserContext.UserID,
+                        cancellationToken);
+
+                if (user == null)
+                    return null;
+
+                return new ProfileDto
+                {
+                    Username = user.Username,
+                    FirstName = user.Person.FirstName,
+                    LastName = user.Person.LastName,
+                    CellPhone = user.Person.CellPhone
+                };
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to load own profile.");
+                return null;
+            }
+        }
+
+        public async Task<ServiceResult> UpdateOwnProfileAsync(
+            string firstName, string lastName, string cellPhone,
+            CancellationToken cancellationToken = default)
+        {
+            return await RunAsync("update own profile", async () =>
+            {
+                if (CurrentUserContext.UserID == null)
+                    return ServiceResult.Fail("You are not signed in.");
+
+                if (!CurrentUserContext.Has("Profile.Edit"))
+                    return ServiceResult.Fail("You do not have permission.");
+
+                if (string.IsNullOrWhiteSpace(firstName) ||
+                    string.IsNullOrWhiteSpace(lastName))
+                {
+                    return ServiceResult.Fail(
+                        "First and last name are required.");
+                }
+
+                string phone = (cellPhone ?? string.Empty).Trim();
+
+                if (phone.Length != 11 || !phone.StartsWith("09") ||
+                    !phone.All(char.IsDigit))
+                {
+                    return ServiceResult.Fail(
+                        "Cell phone must be 11 digits starting with 09.");
+                }
+
+                var user = await context.Users
+                    .Include(u => u.Person)
+                    .FirstOrDefaultAsync(
+                        u => u.UserID == CurrentUserContext.UserID,
+                        cancellationToken);
+
+                if (user == null)
+                    return ServiceResult.Fail("User was not found.");
+
+                bool phoneTaken = await context.Persons.AnyAsync(
+                    x => x.CellPhone == phone &&
+                         x.PersonID != user.PersonID,
+                    cancellationToken);
+
+                if (phoneTaken)
+                    return ServiceResult.Fail("Cell phone is already used.");
+
+                user.Person.FirstName = firstName.Trim();
+                user.Person.LastName = lastName.Trim();
+                user.Person.CellPhone = phone;
+
+                await context.SaveChangesAsync(cancellationToken);
+
+                CurrentUserContext.DisplayName =
+                    user.Person.FirstName + " " + user.Person.LastName;
+
+                logger.LogInformation(
+                    "Profile updated by {Username}", user.Username);
+
+                return ServiceResult.Ok();
+            });
+        }
+
+        private static bool IsCommonPassword(string? password)
+        {
+            string[] common =
+            {
+                "password", "12345678", "123456789", "qwerty123",
+                "admin123", "letmein123", "11111111", "password123"
+            };
+
+            return password != null &&
+                   common.Contains(password.ToLowerInvariant());
         }
 
         public async Task<ServiceResult> AssignRoleAsync(
