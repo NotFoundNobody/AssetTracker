@@ -140,6 +140,77 @@ namespace UI.Localization
             return _reverse = reverse;
         }
 
+        // Database text: dictionary first, then transliteration
+        // for names that have no dictionary entry.
+        public static string TranslateData(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return text ?? string.Empty;
+
+            string translated = T(text);
+            if (translated != text)
+                return translated;
+
+            bool hasLatin = text.Any(c =>
+                c is >= 'A' and <= 'Z' or >= 'a' and <= 'z');
+            bool hasPersian = text.Any(c => c >= '\u0600' && c <= '\u06FF');
+
+            if (Current.Code == "fa" && hasLatin && !hasPersian)
+                return TransliterateToPersian(text);
+
+            if (Current.Code == DefaultCode && hasPersian && !hasLatin)
+                return TransliterateToEnglish(text);
+
+            return text;
+        }
+
+        private static string TransliterateToPersian(string text)
+        {
+            string result = text.ToLowerInvariant();
+            (string, string)[] pairs =
+            {
+                ("sh", "ش"), ("ch", "چ"), ("kh", "خ"), ("gh", "غ"),
+                ("zh", "ژ"), ("ph", "ف"), ("th", "ث"), ("ck", "ک"),
+                ("oo", "و"), ("ee", "ی"), ("ea", "ی"), ("ou", "و"),
+                ("ai", "ای"), ("ay", "ای"), ("ey", "ی"), ("ow", "و"),
+                ("a", "ا"), ("b", "ب"), ("c", "ک"), ("d", "د"),
+                ("e", "ه"), ("f", "ف"), ("g", "گ"), ("h", "ه"),
+                ("i", "ی"), ("j", "ج"), ("k", "ک"), ("l", "ل"),
+                ("m", "م"), ("n", "ن"), ("o", "و"), ("p", "پ"),
+                ("q", "ق"), ("r", "ر"), ("s", "س"), ("t", "ت"),
+                ("u", "و"), ("v", "و"), ("w", "و"), ("x", "کس"),
+                ("y", "ی"), ("z", "ز")
+            };
+
+            foreach (var (from, to) in pairs)
+                result = result.Replace(from, to);
+
+            return result;
+        }
+
+        private static string TransliterateToEnglish(string text)
+        {
+            (string, string)[] pairs =
+            {
+                ("ش", "sh"), ("چ", "ch"), ("خ", "kh"), ("غ", "gh"),
+                ("ژ", "zh"), ("ا", "a"), ("آ", "a"), ("ب", "b"),
+                ("پ", "p"), ("ت", "t"), ("ث", "s"), ("ج", "j"),
+                ("ح", "h"), ("د", "d"), ("ذ", "z"), ("ر", "r"),
+                ("ز", "z"), ("س", "s"), ("ص", "s"), ("ض", "z"),
+                ("ط", "t"), ("ظ", "z"), ("ع", "a"), ("ف", "f"),
+                ("ق", "q"), ("ک", "k"), ("گ", "g"), ("ل", "l"),
+                ("م", "m"), ("ن", "n"), ("و", "v"), ("ه", "h"),
+                ("ی", "i"), ("ي", "i"), ("ك", "k"), ("ة", "h"),
+                ("‌", " ")
+            };
+
+            string result = text;
+            foreach (var (from, to) in pairs)
+                result = result.Replace(from, to);
+
+            return result;
+        }
+
         // Jalali date in Persian, ISO date otherwise.
         public static string FormatDate(DateTime date)
         {
@@ -224,7 +295,7 @@ namespace UI.Localization
                     grid.CellFormatting += (_, e) =>
                     {
                         if (e.Value is string text)
-                            e.Value = T(text);
+                            e.Value = TranslateData(text);
                     };
                 }
 
