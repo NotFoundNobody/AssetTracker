@@ -344,6 +344,10 @@ namespace UI.Localization
             ["True"] = "بله",
             ["False"] = "خیر",
             ["Just now"] = "همین الان",
+            ["TypeName"] = "نوع",
+            ["HolderName"] = "تحویل‌گیرنده",
+            ["AssignedAt"] = "تاریخ تحویل",
+            ["EquipmentAssetNumber"] = "شماره اموال",
         };
     }
 }
