@@ -139,10 +139,9 @@ namespace UI.Localization
                     form.RightToLeft = IsRightToLeft
                         ? RightToLeft.Yes
                         : RightToLeft.No;
-                    // Mirror only before the handle exists;
-                    // recreating a live handle crashes the shell.
-                    if (!form.IsHandleCreated)
-                        form.RightToLeftLayout = IsRightToLeft;
+                    // Never mirror form layout: it crashes the
+                    // custom shell on ShowDialog. The shell and
+                    // controls handle RTL manually.
                     form.Text = TranslateKeepingOriginal(form, form.Text);
                 }
 
