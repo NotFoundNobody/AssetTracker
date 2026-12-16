@@ -53,7 +53,7 @@ namespace UI.Views
             var titleLabel = new Label
             {
                 Text = "Person Management",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = _textColor,
                 AutoSize = true,
                 Location = new Point(0, 0)
@@ -62,7 +62,7 @@ namespace UI.Views
             var descriptionLabel = new Label
             {
                 Text = "Manage and maintain your person records.",
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 ForeColor = Color.Gray,
                 AutoSize = true,
                 Location = new Point(3, 43)
@@ -71,7 +71,7 @@ namespace UI.Views
             _countLabel = new Label
             {
                 Text = "Total person: 0",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 10, FontStyle.Bold),
                 ForeColor = _primaryColor,
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
@@ -96,7 +96,7 @@ namespace UI.Views
 
             _searchBox = new TextBox
             {
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(0, 8),
                 Height = 32,
@@ -167,7 +167,7 @@ namespace UI.Views
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 EnableHeadersVisualStyles = false,
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 GridColor = Color.FromArgb(230, 234, 240)
             };
 
@@ -177,7 +177,7 @@ namespace UI.Views
             _grid.ColumnHeadersDefaultCellStyle.ForeColor = _textColor;
 
             _grid.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
+                new Font(AppFont.Name, 10, FontStyle.Bold);
 
             _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8);
             _grid.ColumnHeadersHeight = 44;
@@ -228,7 +228,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Height = 28,
                 Dock = DockStyle.Bottom,
@@ -372,7 +372,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
