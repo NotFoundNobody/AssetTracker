@@ -95,6 +95,8 @@ namespace UI.Views
                 "Export CSV", Color.FromArgb(39, 174, 96));
             var excelButton = CreateButton(
                 "Export Excel", Color.FromArgb(28, 130, 76));
+            var printButton = CreateButton(
+                "Print", Color.FromArgb(37, 99, 235));
 
             runButton.Visible =
                 CurrentUserContext.Has("Report.View");
@@ -102,10 +104,14 @@ namespace UI.Views
                 CurrentUserContext.Has("Report.Export");
             excelButton.Visible =
                 CurrentUserContext.Has("Report.Export");
+            printButton.Visible =
+                CurrentUserContext.Has("Report.View");
 
             runButton.Click += async (_, _) => await RunReportAsync();
             exportButton.Click += (_, _) => ExportCsv();
             excelButton.Click += (_, _) => ExportExcel();
+            printButton.Click += (_, _) => ReportPrinter.Print(
+                FindForm()!, _reportCombo.Text, _grid);
 
             toolbar.Controls.AddRange(new Control[]
             {
@@ -128,7 +134,8 @@ namespace UI.Views
                 _toPicker,
                 runButton,
                 exportButton,
-                excelButton
+                excelButton,
+                printButton
             });
 
             _chartPanel = new Panel
