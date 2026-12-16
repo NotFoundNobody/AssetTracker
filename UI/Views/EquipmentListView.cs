@@ -582,6 +582,9 @@ namespace UI.Views
                 var history = await _transactionService
                     .GetEquipmentHistoryAsync(equipment.EquipmentID);
 
+                foreach (var item in history)
+                    item.ModeName = LanguageService.T(item.ModeName);
+
                 using var form = CreateDialog(
                     $"History - {equipment.Name}", 720, 460);
 
