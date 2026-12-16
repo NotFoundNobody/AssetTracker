@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.IO;
+using System.Security.Cryptography;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -160,15 +161,15 @@ namespace UI.Views
 
                 using var dialog = new SaveFileDialog
                 {
-                    Filter = "SQLite database (*.db)|*.db",
+                    Filter = "Encrypted backup (*.db.enc)|*.db.enc",
                     FileName =
-                        $"assettracker-backup-{DateTime.Now:yyyyMMdd-HHmm}.db"
+                        $"assettracker-backup-{DateTime.Now:yyyyMMdd-HHmm}.db.enc"
                 };
 
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                     return;
 
-                File.Copy(DatabasePath, dialog.FileName, overwrite: true);
+                EncryptFile(DatabasePath, dialog.FileName);
                 _statusLabel.Text = $"Backup saved to {dialog.FileName}";
             }
             catch (Exception ex)
@@ -194,7 +195,7 @@ namespace UI.Views
 
                 using var dialog = new OpenFileDialog
                 {
-                    Filter = "SQLite database (*.db)|*.db"
+                    Filter = "Encrypted backup (*.db.enc)|*.db.enc|SQLite database (*.db)|*.db"
                 };
 
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
@@ -209,7 +210,11 @@ namespace UI.Views
                         overwrite: true);
                 }
 
-                File.Copy(dialog.FileName, DatabasePath, overwrite: true);
+                if (dialog.FileName.EndsWith(".enc",
+                        StringComparison.OrdinalIgnoreCase))
+                    DecryptFile(dialog.FileName, DatabasePath);
+                else
+                    File.Copy(dialog.FileName, DatabasePath, overwrite: true);
 
                 _statusLabel.Text =
                     "Database restored. Please restart the app.";
@@ -225,6 +230,55 @@ namespace UI.Views
                 Program.LogException(ex, "Restore database");
                 _statusLabel.Text = LanguageService.T("Restore failed. Check the Logs folder.");
             }
+        }
+
+        // Backups are AES-encrypted; the key stays on this PC.
+        private static byte[] BackupKey()
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "AssetTracker");
+            Directory.CreateDirectory(folder);
+            string keyPath = Path.Combine(folder, "backup.key");
+
+            if (File.Exists(keyPath))
+                return Convert.FromBase64String(
+                    File.ReadAllText(keyPath).Trim());
+
+            byte[] key = RandomNumberGenerator.GetBytes(32);
+            File.WriteAllText(keyPath, Convert.ToBase64String(key));
+            return key;
+        }
+
+        private static void EncryptFile(string source, string target)
+        {
+            using var aes = Aes.Create();
+            aes.Key = BackupKey();
+            aes.GenerateIV();
+
+            using var output = File.Create(target);
+            output.Write(aes.IV, 0, aes.IV.Length);
+            using var crypto = new CryptoStream(
+                output, aes.CreateEncryptor(), CryptoStreamMode.Write);
+            using var input = File.OpenRead(source);
+            input.CopyTo(crypto);
+        }
+
+        private static void DecryptFile(string source, string target)
+        {
+            using var input = File.OpenRead(source);
+            byte[] iv = new byte[16];
+            input.ReadExactly(iv);
+
+            using var aes = Aes.Create();
+            aes.Key = BackupKey();
+            aes.IV = iv;
+
+            using var crypto = new CryptoStream(
+                input, aes.CreateDecryptor(), CryptoStreamMode.Read);
+            using var output = File.Create(target);
+            crypto.CopyTo(output);
         }
 
         private void OpenLogs()
