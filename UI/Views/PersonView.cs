@@ -262,6 +262,20 @@ namespace UI.Views
                     CellPhone = cellPhone
                 };
 
+                var validation = await _personService.ValidatePerson(
+                    personDto, _isEditMode);
+
+                if (!validation.Success)
+                {
+                    MessageBox.Show(
+                        validation.Error ?? "Validation failed.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
                 bool success;
 
                 if (_isEditMode)
