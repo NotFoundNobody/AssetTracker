@@ -1,6 +1,7 @@
 ﻿
 using Core.DTO;
 using Core.Interfaces;
+using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,7 @@ namespace UI.Views
         private readonly Button _editButton;
         private readonly Button _deleteButton;
         private readonly Button _refreshButton;
+        private readonly Button _assetsButton;
 
         private List<PersonDto> _person = new();
 
@@ -139,6 +141,10 @@ namespace UI.Views
             actionPanel.Controls.Add(_deleteButton);
             actionPanel.Controls.Add(_refreshButton);
 
+            _assetsButton = CreateButton(
+                "Assets", Color.FromArgb(28, 165, 136));
+            actionPanel.Controls.Add(_assetsButton);
+
             _grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -240,11 +246,15 @@ namespace UI.Views
             _editButton.Click += async (_, _) => await EditSelectedPersonAsync();
             _deleteButton.Click += async (_, _) => await DeleteSelectedPersonAsync();
             _refreshButton.Click += async (_, _) => await LoadDataAsync();
+            _assetsButton.Click += async (_, _) => await ShowPersonAssetsAsync();
 
             _grid.CellDoubleClick += async (_, e) =>
             {
-                if (e.RowIndex >= 0)
+                if (e.RowIndex >= 0 &&
+                    CurrentUserContext.Has("Person.Edit"))
+                {
                     await EditSelectedPersonAsync();
+                }
             };
 
             _grid.SelectionChanged += (_, _) => UpdateActionButtons();
@@ -252,6 +262,60 @@ namespace UI.Views
             Load += async (_, _) => await LoadDataAsync();
 
             UpdateActionButtons();
+        }
+
+        private async Task ShowPersonAssetsAsync()
+        {
+            try
+            {
+                var person = GetSelectedPerson();
+
+                if (person == null)
+                {
+                    MessageBox.Show(
+                        "Please select a person first.",
+                        "AssetTracker",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
+
+                var equipmentService = Program.ServiceProvider!
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+
+                var held = equipment
+                    .Where(e => e.HolderPersonID == person.PersonID)
+                    .ToList();
+
+                using var form = new Form
+                {
+                    Text = $"Assets held by {person.FirstName} {person.LastName}",
+                    ClientSize = new Size(760, 420),
+                    StartPosition = FormStartPosition.CenterParent,
+                    ShowInTaskbar = false
+                };
+
+                var grid = new DataGridView
+                {
+                    Dock = DockStyle.Fill,
+                    ReadOnly = true,
+                    AllowUserToAddRows = false,
+                    RowHeadersVisible = false,
+                    AutoSizeColumnsMode =
+                        DataGridViewAutoSizeColumnsMode.Fill,
+                    DataSource = held
+                };
+
+                form.Controls.Add(grid);
+                form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Person assets");
+            }
         }
 
         private Button CreateButton(string text, Color color)
@@ -457,6 +521,14 @@ namespace UI.Views
         private void UpdateActionButtons()
         {
             bool hasSelection = GetSelectedPerson() != null;
+
+            // No permission means the button is not shown at all.
+            _addButton.Visible =
+                CurrentUserContext.Has("Person.Create");
+            _editButton.Visible =
+                CurrentUserContext.Has("Person.Edit");
+            _deleteButton.Visible =
+                CurrentUserContext.Has("Person.Delete");
 
             _editButton.Enabled = hasSelection;
             _deleteButton.Enabled = hasSelection;

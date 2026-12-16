@@ -1,11 +1,8 @@
-using AssetTracker.Data;
 using Core.Entities;
-using Core.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Services;
+using System;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using UI.Logging;
 
 namespace UI
 {
@@ -17,12 +14,54 @@ namespace UI
         [STAThread]
         static void Main()
         {
+            // Keep the app alive when something unexpected happens.
+            Application.SetUnhandledExceptionMode(
+                UnhandledExceptionMode.CatchException);
+
+            Application.ThreadException += (_, e) =>
+                HandleException(e.Exception, "UI thread");
+
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            {
+                if (e.ExceptionObject is Exception ex)
+                    HandleException(ex, "AppDomain");
+            };
+
+            TaskScheduler.UnobservedTaskException += (_, e) =>
+            {
+                HandleException(e.Exception, "Background task");
+                e.SetObserved();
+            };
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new frmSplash());
         }
 
+        public static void LogException(Exception exception, string source)
+        {
+            FileLoggerProvider.Write(
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} " +
+                $"[Error] {source}: {exception}");
+        }
 
+        private static void HandleException(Exception exception, string source)
+        {
+            try
+            {
+                LogException(exception, source);
 
+                MessageBox.Show(
+                    "Something went wrong, but the app will keep running.\n" +
+                    "Details were written to the Logs folder.",
+                    "AssetTracker",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            catch
+            {
+                // Nothing safe left to do here.
+            }
+        }
     }
 }

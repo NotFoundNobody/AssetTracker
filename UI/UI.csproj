@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-  <NuGetAudit>false</NuGetAudit>
-  <NoWarn>$(NoWarn);NU1903</NoWarn>
+    <Version>1.0.0</Version>
+    <AssemblyTitle>AssetTracker</AssemblyTitle>
   </PropertyGroup>
 
   <ItemGroup>

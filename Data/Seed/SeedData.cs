@@ -6,16 +6,23 @@ namespace Data.Seed;
 
 public static class SeedData
 {
+    // Seed password for the first login; the app forces a change.
+    public const string DefaultAdminPassword = "123456";
+
     public static async Task InitializeAsync(AppDbContext context)
     {
+        await SeedLookupsAsync(context);
+
         // --------------------
         // Permissions
         // --------------------
-        System.IO.File.WriteAllText(@"C:\Users\a.akbari\Downloads\ssda.txt","Seed Started");
-
-
         var permissionNames = new[]
         {
+            "Person.View",
+            "Person.Create",
+            "Person.Edit",
+            "Person.Delete",
+
             "Equipment.View",
             "Equipment.Create",
             "Equipment.Edit",
@@ -115,6 +122,8 @@ public static class SeedData
 
         await context.SaveChangesAsync();
 
+        await SeedExtraRolesAsync(context);
+
         // --------------------
         // Admin Person 
         // --------------------
@@ -151,7 +160,7 @@ public static class SeedData
             {
                 UserID = Guid.CreateVersion7(),
                 Username = "admin",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword("123456"),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(DefaultAdminPassword),
                  PersonID=adminPerson.PersonID,
                  Person=adminPerson,
                 IsActive = true
@@ -179,5 +188,125 @@ public static class SeedData
 
             await context.SaveChangesAsync();
         }
+    }
+
+    // Standard names the dashboard and assign/return flow rely on.
+    private static async Task SeedLookupsAsync(AppDbContext context)
+    {
+        string[] statusNames =
+            { "Available", "Assigned", "Maintenance", "Retired" };
+
+        foreach (string name in statusNames)
+        {
+            if (!await context.EquipmentStatuses.AnyAsync(x => x.Name == name))
+            {
+                await context.EquipmentStatuses.AddAsync(new EquipmentStatus
+                {
+                    EquipmentStatusID = Guid.CreateVersion7(),
+                    Name = name
+                });
+            }
+        }
+
+        string[] typeNames =
+        {
+            "Laptop", "Desktop", "Monitor", "Printer",
+            "Network", "Phone", "Other"
+        };
+
+        foreach (string name in typeNames)
+        {
+            if (!await context.EquipmentTypes.AnyAsync(x => x.Name == name))
+            {
+                await context.EquipmentTypes.AddAsync(new EquipmentType
+                {
+                    EquipmentTypeID = Guid.CreateVersion7(),
+                    Name = name,
+                    DateCreate = DateTime.Now,
+                    IsDeleted = false
+                });
+            }
+        }
+
+        string[] modeNames = { "Assign", "Return" };
+
+        foreach (string name in modeNames)
+        {
+            if (!await context.TransactionModes.AnyAsync(x => x.Name == name))
+            {
+                await context.TransactionModes.AddAsync(new TransactionMode
+                {
+                    TransactionModeID = Guid.CreateVersion7(),
+                    Name = name
+                });
+            }
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    // Ready-made roles so permissions are usable from day one.
+    private static async Task SeedExtraRolesAsync(AppDbContext context)
+    {
+        var rolePermissions = new Dictionary<string, string[]>
+        {
+            ["Operator"] = new[]
+            {
+                "Equipment.View", "Equipment.Create", "Equipment.Edit",
+                "Equipment.Assign", "Equipment.Return",
+                "EquipmentType.View", "EquipmentStatus.View",
+                "Person.View", "Person.Create", "Person.Edit",
+                "Report.View"
+            },
+            ["Viewer"] = new[]
+            {
+                "Equipment.View", "EquipmentType.View",
+                "EquipmentStatus.View", "Person.View", "Report.View"
+            }
+        };
+
+        foreach (var pair in rolePermissions)
+        {
+            var role = await context.Roles
+                .FirstOrDefaultAsync(r => r.Name == pair.Key);
+
+            if (role == null)
+            {
+                role = new Role
+                {
+                    RoleID = Guid.CreateVersion7(),
+                    Name = pair.Key,
+                    Description = "Seeded role"
+                };
+
+                await context.Roles.AddAsync(role);
+                await context.SaveChangesAsync();
+            }
+
+            foreach (string permissionName in pair.Value)
+            {
+                var permission = await context.Permissions
+                    .FirstOrDefaultAsync(p => p.Name == permissionName);
+
+                if (permission == null)
+                    continue;
+
+                bool exists = await context.RolePermissions.AnyAsync(rp =>
+                    rp.RoleID == role.RoleID &&
+                    rp.PermissionID == permission.PermissionID);
+
+                if (!exists)
+                {
+                    await context.RolePermissions.AddAsync(
+                        new RolePermission
+                        {
+                            RoleID = role.RoleID,
+                            PermissionID = permission.PermissionID
+                        });
+                }
+            }
+        }
+
+        await context.SaveChangesAsync();
     }
 }
