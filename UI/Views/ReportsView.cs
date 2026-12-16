@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -380,7 +381,7 @@ namespace UI.Views
             {
                 if (_grid.Rows.Count == 0)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Run a report first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
@@ -415,7 +416,7 @@ namespace UI.Views
             {
                 if (_grid.Rows.Count == 0)
                 {
-                    MessageBox.Show(
+                    LocalizedMessageBox.Show(
                         "Run a report first.",
                         "AssetTracker",
                         MessageBoxButtons.OK,
