@@ -115,9 +115,9 @@ namespace UI.Views
             var actionPanel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 48,
+                Height = 96,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
+                WrapContents = true,
                 Padding = new Padding(0, 4, 0, 4)
             };
 
