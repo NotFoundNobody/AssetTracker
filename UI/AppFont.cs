@@ -1,19 +1,68 @@
-﻿using System.Drawing;
+﻿using System;
+using System.Drawing;
+using System.Drawing.Text;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace UI
 {
-    // IranSansX everywhere when installed, Segoe UI otherwise.
+    // Embedded IranSansX, no system install needed.
     public static class AppFont
     {
-        public static readonly string Name = Resolve();
+        private static readonly PrivateFontCollection Collection =
+            LoadEmbedded();
 
-        private static string Resolve()
+        public static readonly string Name =
+            Collection.Families.Length > 0
+                ? Collection.Families[0].Name
+                : ResolveInstalled();
+
+        private static PrivateFontCollection LoadEmbedded()
+        {
+            var collection = new PrivateFontCollection();
+
+            try
+            {
+                var assembly = Assembly.GetExecutingAssembly();
+                string? resource = assembly
+                    .GetManifestResourceNames()
+                    .FirstOrDefault(n =>
+                        n.EndsWith(".ttf",
+                            StringComparison.OrdinalIgnoreCase) ||
+                        n.EndsWith(".otf",
+                            StringComparison.OrdinalIgnoreCase));
+
+                if (resource == null)
+                    return collection;
+
+                using Stream? stream =
+                    assembly.GetManifestResourceStream(resource);
+
+                if (stream == null)
+                    return collection;
+
+                byte[] data = new byte[stream.Length];
+                stream.ReadExactly(data);
+
+                IntPtr pointer = Marshal.AllocCoTaskMem(data.Length);
+                Marshal.Copy(data, 0, pointer, data.Length);
+                collection.AddMemoryFont(pointer, data.Length);
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Load embedded font");
+            }
+
+            return collection;
+        }
+
+        private static string ResolveInstalled()
         {
             string[] preferred =
             {
-                "IRANSansX", "IranSansX", "IRANSans",
-                "Iranian Sans"
+                "IRANSansX", "IranSansX", "IRANSans"
             };
 
             var installed = FontFamily.Families
