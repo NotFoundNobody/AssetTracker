@@ -94,7 +94,12 @@ namespace UI.Localization
             if (table.TryGetValue(text, out string? exact))
                 return exact;
 
-            // Dynamic texts: {0} may sit anywhere in the template.
+            // Dynamic texts: {0} may sit anywhere. The most
+            // specific template wins, so a short suffix never
+            // swallows words that belong to a longer template.
+            string? best = null;
+            int bestScore = -1;
+
             foreach (var pair in table)
             {
                 int marker = pair.Key.IndexOf("{0}");
@@ -103,20 +108,24 @@ namespace UI.Localization
 
                 string prefix = pair.Key[..marker];
                 string suffix = pair.Key[(marker + 3)..];
+                int score = prefix.Length + suffix.Length;
 
-                if (text.Length >= prefix.Length + suffix.Length &&
-                    text.StartsWith(prefix) &&
-                    text.EndsWith(suffix))
+                if (score <= bestScore ||
+                    text.Length < score ||
+                    !text.StartsWith(prefix) ||
+                    !text.EndsWith(suffix))
                 {
-                    string value = text.Substring(
-                        prefix.Length,
-                        text.Length - prefix.Length - suffix.Length);
-
-                    return pair.Value.Replace("{0}", value);
+                    continue;
                 }
+
+                string value = text.Substring(
+                    prefix.Length, text.Length - score);
+
+                best = pair.Value.Replace("{0}", value);
+                bestScore = score;
             }
 
-            return text;
+            return best ?? text;
         }
 
         // Jalali date in Persian, ISO date otherwise.
