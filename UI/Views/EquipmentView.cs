@@ -169,7 +169,7 @@ namespace UI.Views
                 {
                     // New assets start as Available when that status exists.
                     var available = statuses.FirstOrDefault(
-                        s => s.Name == "Available");
+                        s => s.Name == "موجود");
 
                     if (available != null)
                         _statusComboBox.SelectedValue = available.ID;
