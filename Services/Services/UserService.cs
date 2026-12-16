@@ -154,10 +154,11 @@ namespace Services
                     return ServiceResult.Fail("Username is required.");
 
                 if (string.IsNullOrWhiteSpace(password) ||
-                    password.Length < 6)
+                    password.Length < 8 ||
+                    IsCommonPassword(password))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 8 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 if (await context.Users.AnyAsync(
@@ -179,7 +180,7 @@ namespace Services
                 {
                     UserID = Guid.CreateVersion7(),
                     Username = username.Trim(),
-                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 12),
                     IsActive = true,
                     PersonID = personId,
                     Person = null!
@@ -261,10 +262,11 @@ namespace Services
                 }
 
                 if (string.IsNullOrWhiteSpace(newPassword) ||
-                    newPassword.Length < 8)
+                    newPassword.Length < 8 ||
+                    IsCommonPassword(newPassword))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 8 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 var user = await context.Users.FirstOrDefaultAsync(
@@ -274,7 +276,7 @@ namespace Services
                     return ServiceResult.Fail("User was not found.");
 
                 user.PasswordHash =
-                    BCrypt.Net.BCrypt.HashPassword(newPassword);
+                    BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
 
                 await context.SaveChangesAsync(cancellationToken);
 
@@ -296,10 +298,11 @@ namespace Services
                     return ServiceResult.Fail("You are not signed in.");
 
                 if (string.IsNullOrWhiteSpace(newPassword) ||
-                    newPassword.Length < 8)
+                    newPassword.Length < 8 ||
+                    IsCommonPassword(newPassword))
                 {
                     return ServiceResult.Fail(
-                        "Password must be at least 8 characters.");
+                        "Password must be at least 8 characters and not a common password.");
                 }
 
                 var user = await context.Users.FirstOrDefaultAsync(
@@ -317,7 +320,7 @@ namespace Services
                 }
 
                 user.PasswordHash =
-                    BCrypt.Net.BCrypt.HashPassword(newPassword);
+                    BCrypt.Net.BCrypt.HashPassword(newPassword, 12);
 
                 await context.SaveChangesAsync(cancellationToken);
                 CurrentUserContext.MustChangePassword = false;
@@ -420,6 +423,18 @@ namespace Services
 
                 return ServiceResult.Ok();
             });
+        }
+
+        private static bool IsCommonPassword(string? password)
+        {
+            string[] common =
+            {
+                "password", "12345678", "123456789", "qwerty123",
+                "admin123", "letmein123", "11111111", "password123"
+            };
+
+            return password != null &&
+                   common.Contains(password.ToLowerInvariant());
         }
 
         public async Task<ServiceResult> AssignRoleAsync(
