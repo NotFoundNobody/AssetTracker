@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.0.0</Version>
     <AssemblyTitle>AssetTracker</AssemblyTitle>
+    <AssemblyName>AssetTracker</AssemblyName>
+    <ApplicationIcon>AssetTracker.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
