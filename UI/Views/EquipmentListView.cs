@@ -1,4 +1,5 @@
 ﻿using Core.DTO;
+using UI.Localization;
 using Core.Interfaces;
 using Core.Models;
 using Microsoft.Extensions.DependencyInjection;
@@ -278,7 +279,7 @@ namespace UI.Views
                 Program.LogException(ex, "Load assets");
                 _statusLabel.Text = "Failed to load assets.";
 
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     "Could not load assets. Check the Logs folder.",
                     "Load Error",
                     MessageBoxButtons.OK,
@@ -377,7 +378,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Delete {equipment.Name}?",
                     "Confirm Deletion",
                     MessageBoxButtons.YesNo,
@@ -531,7 +532,7 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = MessageBox.Show(
+                var answer = LocalizedMessageBox.Show(
                     $"Return {equipment.Name} from {equipment.HolderName}?",
                     "Confirm Return",
                     MessageBoxButtons.YesNo,
@@ -616,7 +617,7 @@ namespace UI.Views
             }
             else
             {
-                MessageBox.Show(
+                LocalizedMessageBox.Show(
                     result.Error ?? "Operation failed.",
                     "Operation Failed",
                     MessageBoxButtons.OK,
@@ -626,7 +627,7 @@ namespace UI.Views
 
         private static void ShowInfo(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text, "AssetTracker",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -634,7 +635,7 @@ namespace UI.Views
 
         private static void ShowError(string text)
         {
-            MessageBox.Show(
+            LocalizedMessageBox.Show(
                 text + " Check the Logs folder.",
                 "Error",
                 MessageBoxButtons.OK,
