@@ -55,6 +55,15 @@ namespace Services
         {
             try
             {
+                // Accept Persian/Arabic digits and missing leading zeros.
+                if (personDto != null)
+                {
+                    personDto.NationaleCode =
+                        NormalizeNationalCode(personDto.NationaleCode);
+                    personDto.CellPhone =
+                        NormalizeDigits(personDto.CellPhone);
+                }
+
                 if (personDto == null ||
                     string.IsNullOrWhiteSpace(personDto.FirstName) ||
                     string.IsNullOrWhiteSpace(personDto.LastName))
@@ -103,6 +112,33 @@ namespace Services
             }
         }
 
+        // Persian and Arabic digits become ASCII digits.
+        private static string? NormalizeDigits(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return value;
+
+            var chars = value.Trim().Select(c =>
+                c >= '۰' && c <= '۹' ? (char)('0' + c - '۰') :
+                c >= '٠' && c <= '٩' ? (char)('0' + c - '٠') : c);
+
+            return new string(chars.ToArray());
+        }
+
+        private static string? NormalizeNationalCode(string? value)
+        {
+            string? code = NormalizeDigits(value);
+
+            // Codes stored without leading zeros are padded back.
+            if (code != null && code.Length is >= 8 and < 10 &&
+                code.All(char.IsDigit))
+            {
+                code = code.PadLeft(10, '0');
+            }
+
+            return code;
+        }
+
         // Iranian national code checksum.
         private static bool IsValidNationalCode(string? code)
         {
@@ -149,28 +185,19 @@ namespace Services
                 if (person == null)
                     return false;
 
-                // Keep people who still hold equipment or have a login.
-                bool holdsEquipment = await context.Transactions
-                    .Include(t => t.TransactionMode)
-                    .Where(t => t.PersonID == personId)
-                    .OrderByDescending(t => t.DateCreate)
-                    .Select(t => t.TransactionMode.Name)
-                    .FirstOrDefaultAsync() is string latestMode
-                    && EquipmentService.IsAssignMode(latestMode);
+                // Delete only when every related record is deleted.
+                bool hasActiveTransaction = await context.Transactions
+                    .IgnoreQueryFilters()
+                    .AnyAsync(t => t.PersonID == personId && !t.IsDeleted);
 
-                if (holdsEquipment)
+                bool hasActiveUser = await context.Users
+                    .IgnoreQueryFilters()
+                    .AnyAsync(u => u.PersonID == personId && !u.IsDeleted);
+
+                if (hasActiveTransaction || hasActiveUser)
                 {
                     logger.LogWarning(
-                        "Delete blocked, person holds equipment. Id={PersonId}",
-                        personId);
-                    return false;
-                }
-
-                if (await context.Users.AnyAsync(
-                        u => u.PersonID == personId))
-                {
-                    logger.LogWarning(
-                        "Delete blocked, person has a user account. Id={PersonId}",
+                        "Delete blocked, active related records. Id={PersonId}",
                         personId);
                     return false;
                 }
