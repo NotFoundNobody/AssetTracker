@@ -193,8 +193,25 @@ public static class SeedData
     // Standard names the dashboard and assign/return flow rely on.
     private static async Task SeedLookupsAsync(AppDbContext context)
     {
-        string[] statusNames =
-            { "Available", "Assigned", "Maintenance", "Retired" };
+        // Equipment statuses are stored in Persian.
+        var statusRenames = new Dictionary<string, string>
+        {
+            ["Available"] = "موجود",
+            ["Assigned"] = "تحویل‌شده",
+            ["Maintenance"] = "در تعمیر",
+            ["Retired"] = "از رده خارج"
+        };
+
+        foreach (var rename in statusRenames)
+        {
+            var existing = await context.EquipmentStatuses
+                .FirstOrDefaultAsync(x => x.Name == rename.Key);
+
+            if (existing != null)
+                existing.Name = rename.Value;
+        }
+
+        string[] statusNames = statusRenames.Values.ToArray();
 
         foreach (string name in statusNames)
         {
