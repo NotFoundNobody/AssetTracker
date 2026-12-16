@@ -261,10 +261,17 @@ namespace UI.Views
                             .OrderByDescending(r => r.Count)
                             .ToList();
 
-                        foreach (var item in history)
-                            item.ModeName = LanguageService.T(item.ModeName);
-
-                        _grid.DataSource = history;
+                        _grid.DataSource = history
+                            .Select(t => new
+                            {
+                                ModeName = LanguageService.T(t.ModeName),
+                                t.EquipmentName,
+                                t.PersonName,
+                                t.Description,
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate)
+                            })
+                            .ToList();
                         break;
                 }
 
