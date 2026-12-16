@@ -1,4 +1,4 @@
-using AssetTracker.Data;
+﻿using AssetTracker.Data;
 using Core.DTO;
 using Core.Entities;
 using Core.Interfaces;
@@ -167,8 +167,9 @@ namespace Services
                 if (type == null)
                     return ServiceResult.Fail("Type was not found.");
 
-                if (await context.Equipments.AnyAsync(
-                        e => e.EquipmentTypeID == id, cancellationToken))
+                if (await context.Equipments.IgnoreQueryFilters().AnyAsync(
+                        e => e.EquipmentTypeID == id && !e.IsDeleted,
+                        cancellationToken))
                 {
                     return ServiceResult.Fail(
                         "This type is used by equipment and cannot be deleted.");
@@ -275,8 +276,12 @@ namespace Services
                         $"'{status.Name}' is a system status and cannot be deleted.");
                 }
 
-                if (await context.Equipments.AnyAsync(
-                        e => e.EquipmentStatusID == id, cancellationToken))
+                if (await context.Equipments.IgnoreQueryFilters().AnyAsync(
+                        e => e.EquipmentStatusID == id && !e.IsDeleted,
+                        cancellationToken) ||
+                    await context.Transactions.IgnoreQueryFilters().AnyAsync(
+                        t => t.EquipmentStatusID == id && !t.IsDeleted,
+                        cancellationToken))
                 {
                     return ServiceResult.Fail(
                         "This status is used by equipment and cannot be deleted.");
