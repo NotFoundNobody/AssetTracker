@@ -328,6 +328,8 @@ namespace UI.Views
                     }
                 };
 
+                LanguageService.Apply(form);
+
                 form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
