@@ -34,8 +34,6 @@ namespace UI.Localization
             };
 
         private static bool _applying;
-        private static bool _formatting;
-        private static readonly HashSet<DataGridView> _hookedGrids = new();
 
         public static LanguageDefinition Current { get; private set; } =
             Languages[DefaultCode];
@@ -169,39 +167,6 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
-                // Known values (status, type, mode) translate in
-                // cells too; unknown text (names) stays as-is.
-                if (_hookedGrids.Add(grid))
-                {
-                    grid.CellFormatting += (_, e) =>
-                    {
-                        // Formatting must never re-enter itself.
-                        if (_formatting)
-                            return;
-
-                        _formatting = true;
-
-                        try
-                        {
-                            if (e.Value is string text)
-                                e.Value = T(text);
-                            else if (e.Value is DateTime date &&
-                                     Current.Code == "fa")
-                            {
-                                var calendar = new PersianCalendar();
-                                e.Value =
-                                    $"{calendar.GetYear(date)}/" +
-                                    $"{calendar.GetMonth(date):00}/" +
-                                    $"{calendar.GetDayOfMonth(date):00}";
-                            }
-                        }
-                        finally
-                        {
-                            _formatting = false;
-                        }
-                    };
-                }
-
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
                     string original =
