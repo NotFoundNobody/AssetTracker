@@ -327,6 +327,23 @@ namespace UI.Localization
             ["First name and last name are required."] = "نام و نام خانوادگی الزامی است.",
             ["A person with this national code already exists."] = "شخصی با این کد ملی قبلاً ثبت شده است.",
             ["A person with this cell phone already exists."] = "شخصی با این شماره موبایل قبلاً ثبت شده است.",
+            ["Detail"] = "جزئیات",
+            ["Count"] = "تعداد",
+            ["ModeName"] = "نوع تراکنش",
+            ["EquipmentName"] = "نام تجهیز",
+            ["PersonName"] = "نام شخص",
+            ["DateCreate"] = "تاریخ ثبت",
+            ["TransactionID"] = "شناسه تراکنش",
+            ["Equipment by status"] = "تجهیزات بر اساس وضعیت",
+            ["Equipment by type"] = "تجهیزات بر اساس نوع",
+            ["Assets currently held"] = "تجهیزات در اختیار",
+            ["Set Language"] = "تنظیم زبان",
+            ["You cannot activate or deactivate your own account."] = "نمی‌توانید حساب خودتان را فعال یا غیرفعال کنید.",
+            ["Yes"] = "بله",
+            ["No"] = "خیر",
+            ["True"] = "بله",
+            ["False"] = "خیر",
+            ["Just now"] = "همین الان",
         };
     }
 }
