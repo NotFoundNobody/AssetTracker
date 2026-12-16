@@ -1343,7 +1343,7 @@ namespace UI.Forms
                 if (elapsed.TotalDays < 30)
                     return $"{(int)elapsed.TotalDays} days ago";
 
-                return occurredAt.ToString("yyyy-MM-dd");
+                return LanguageService.FormatDate(occurredAt);
             }
 
             private void LayoutDashboard()
