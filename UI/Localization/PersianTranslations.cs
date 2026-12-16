@@ -356,7 +356,7 @@ namespace UI.Localization
             ["NationalCode"] = "کد ملی",
             ["PersonID"] = "شناسه شخص",
             ["StatusName"] = "وضعیت",
-            ["UsageCount"] = "تعداد استفاده",
+            ["UsageCount"] = "استفاده",
             ["EquipmentType"] = "نوع تجهیز",
             ["EquipmentStatus"] = "وضعیت تجهیز",
             ["Date"] = "تاریخ",
