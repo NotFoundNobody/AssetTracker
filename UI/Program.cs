@@ -34,8 +34,6 @@ namespace UI
                 e.SetObserved();
             };
 
-            LanguageService.Install();
-
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new frmSplash());
