@@ -52,8 +52,8 @@ namespace UI.Views
             var toolbar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 52,
-                WrapContents = false
+                Height = 104,
+                WrapContents = true
             };
 
             _reportCombo = new ComboBox
