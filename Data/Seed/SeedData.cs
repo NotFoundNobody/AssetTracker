@@ -171,7 +171,7 @@ public static class SeedData
             {
                 UserID = Guid.CreateVersion7(),
                 Username = "admin",
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(DefaultAdminPassword),
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(DefaultAdminPassword, 12),
                  PersonID=adminPerson.PersonID,
                  Person=adminPerson,
                 IsActive = true
