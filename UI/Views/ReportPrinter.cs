@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
@@ -24,7 +24,7 @@ namespace UI.Views
                 var rows = new List<string[]>();
                 foreach (DataGridViewRow row in grid.Rows)
                 {
-                    if (row.IsNewRow)
+                    if (row.IsNewRow || !row.Visible)
                         continue;
 
                     var cells = new List<string>();
