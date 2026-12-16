@@ -82,17 +82,22 @@ namespace UI.Localization
         // database values (names, statuses) are never altered.
         public static string T(string? text)
         {
-            if (string.IsNullOrEmpty(text) ||
-                Current.Code == DefaultCode)
-            {
+            if (string.IsNullOrEmpty(text))
                 return text ?? string.Empty;
-            }
 
-            if (Current.Translations.TryGetValue(text, out string? exact))
+            // Database data translates both ways: English data
+            // shows Persian for a Persian user, and Persian data
+            // shows English for an English user. Text already in
+            // the user's language stays as-is.
+            var table = Current.Code == DefaultCode
+                ? ReverseTable()
+                : Current.Translations;
+
+            if (table.TryGetValue(text, out string? exact))
                 return exact;
 
             // Dynamic texts: {0} may sit anywhere in the template.
-            foreach (var pair in Current.Translations)
+            foreach (var pair in table)
             {
                 int marker = pair.Key.IndexOf("{0}");
                 if (marker < 0)
@@ -114,6 +119,25 @@ namespace UI.Localization
             }
 
             return text;
+        }
+
+        private static IReadOnlyDictionary<string, string>? _reverse;
+
+        // Persian-to-English view of every known translation.
+        private static IReadOnlyDictionary<string, string> ReverseTable()
+        {
+            if (_reverse != null)
+                return _reverse;
+
+            var reverse = new Dictionary<string, string>();
+
+            foreach (var language in Languages.Values)
+            {
+                foreach (var pair in language.Translations)
+                    reverse.TryAdd(pair.Value, pair.Key);
+            }
+
+            return _reverse = reverse;
         }
 
         // Jalali date in Persian, ISO date otherwise.
