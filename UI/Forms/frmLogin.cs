@@ -438,11 +438,9 @@ namespace UI.Forms
 
                 Hide();
 
+                // frmMain applies the language in its constructor.
                 using (var mainForm = new frmMain())
-                {
-                    LanguageService.Apply(mainForm);
                     mainForm.ShowDialog();
-                }
 
                 if (Program.UserData == null && !IsDisposed && !Disposing)
                 {
