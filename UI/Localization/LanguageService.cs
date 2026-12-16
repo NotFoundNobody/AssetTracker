@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -33,6 +33,7 @@ namespace UI.Localization
             };
 
         private static bool _installed;
+        private static bool _applying;
 
         public static LanguageDefinition Current { get; private set; } =
             Languages[DefaultCode];
@@ -50,7 +51,7 @@ namespace UI.Localization
 
         public static void SetLanguage(string? code, bool saveForUser)
         {
-            if (!IsSupported(code))
+            if (!IsSupported(code) || _applying)
                 return;
 
             Current = Languages[code!.Trim()];
@@ -113,6 +114,11 @@ namespace UI.Localization
         // combo item under the root gets translated + direction.
         public static void Apply(Control root)
         {
+            if (_applying)
+                return;
+
+            _applying = true;
+
             try
             {
                 if (root is Form form)
@@ -129,6 +135,10 @@ namespace UI.Localization
             catch (Exception ex)
             {
                 Program.LogException(ex, "Apply language");
+            }
+            finally
+            {
+                _applying = false;
             }
         }
 
@@ -170,7 +180,14 @@ namespace UI.Localization
                 for (int i = 0; i < combo.Items.Count; i++)
                 {
                     if (combo.Items[i] is string item)
-                        combo.Items[i] = T(OriginalOf(item));
+                    {
+                        string translated = T(OriginalOf(item));
+
+                        // Replacing items fires selection events;
+                        // only touch the item when it changes.
+                        if (translated != item)
+                            combo.Items[i] = translated;
+                    }
                 }
             }
 
