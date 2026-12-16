@@ -453,6 +453,45 @@ namespace UI.Views
                 assignButton.Dock = DockStyle.Bottom;
                 assignButton.Height = 40;
 
+                var printButton = CreateButton(
+                    "Print Handover Form",
+                    Color.FromArgb(37, 78, 160));
+                printButton.Dock = DockStyle.Bottom;
+                printButton.Height = 40;
+
+                printButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        if (personCombo.SelectedItem is not PersonItem item)
+                        {
+                            ShowInfo("Please select a person.");
+                            return;
+                        }
+
+                        var asset = new EquipmentDto
+                        {
+                            EquipmentAssetNumber =
+                                equipment.EquipmentAssetNumber,
+                            Name = equipment.Name,
+                            TypeName = equipment.TypeName,
+                            StatusName = equipment.StatusName,
+                            AssignedAt = DateTime.Now
+                        };
+
+                        HandoverPrinter.Print(
+                            form, item.Person,
+                            new List<EquipmentDto> { asset },
+                            descriptionBox.Text);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print handover");
+                        ShowError(
+                            "Could not print the handover form.");
+                    }
+                };
+
                 var panel = new Panel
                 {
                     Dock = DockStyle.Fill,
@@ -461,6 +500,7 @@ namespace UI.Views
                 };
 
                 panel.Controls.Add(assignButton);
+                panel.Controls.Add(printButton);
                 panel.Controls.Add(descriptionBox);
                 panel.Controls.Add(new Label
                 {
