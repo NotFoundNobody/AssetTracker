@@ -311,6 +311,7 @@ namespace UI.Views
                 };
 
                 form.Controls.Add(grid);
+                LanguageService.Apply(form);
                 form.ShowDialog(FindForm());
             }
             catch (Exception ex)
@@ -409,6 +410,7 @@ namespace UI.Views
             };
 
             form.Controls.Add(view);
+            LanguageService.Apply(form);
             form.ShowDialog(FindForm());
 
             await LoadDataAsync();
@@ -437,6 +439,7 @@ namespace UI.Views
             };
 
             form.Controls.Add(view);
+            LanguageService.Apply(form);
             form.ShowDialog(FindForm());
 
             await LoadDataAsync();
