@@ -86,6 +86,7 @@ namespace UI.Localization
             ["Settings"] = "تنظیمات",
             ["WORKSPACE"] = "فضای کاری",
             ["MANAGEMENT CONSOLE"] = "کنسول مدیریت",
+            ["MANAGEMENT CONSOLE  {0}"] = "کنسول مدیریت  {0}",
             ["Navigation"] = "ناوبری",
             ["Connected to local database"] = "متصل به دیتابیس محلی",
             ["●  LIVE WORKSPACE"] = "●  فضای کاری زنده",
