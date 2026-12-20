@@ -655,7 +655,8 @@ namespace UI.Views
                             null,
                             LanguageService.T(conditionCombo.Text),
                             LanguageService.T(conditionCombo.Text),
-                            descriptionBox.Text);
+                            descriptionBox.Text,
+                            returnOnly: true);
                     }
                     catch (Exception ex)
                     {
