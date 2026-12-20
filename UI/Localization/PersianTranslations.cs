@@ -25,6 +25,7 @@ namespace UI.Localization
             ["Worn"] = "فرسوده",
             ["Incomplete"] = "ناقص",
             ["Print Handover Form"] = "چاپ فرم تعهدنامه تحویل",
+            ["Print Return Form"] = "چاپ فرم برگشت",
             ["Handover Form"] = "فرم تعهدنامه تحویل",
             ["Please select a person first."] = "ابتدا یک شخص را انتخاب کنید.",
             ["Could not print the handover form."] = "چاپ فرم تعهدنامه ممکن نشد.",
