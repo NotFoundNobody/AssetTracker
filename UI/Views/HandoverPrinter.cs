@@ -16,7 +16,9 @@ namespace UI.Views
             PersonDto person,
             List<EquipmentDto> assets,
             string? note = null,
-            string? condition = null)
+            string? condition = null,
+            string? returnCondition = null,
+            string? returnNote = null)
         {
             try
             {
@@ -226,6 +228,83 @@ namespace UI.Views
                                : "Date: ............",
                             bodyFont, ink,
                             new RectangleF(boxX + 10, y + 102,
+                                boxW - 20, 20), side);
+                    }
+
+                    // Return section continues on the same sheet.
+                    y += 160;
+                    using var cutPen = new Pen(Color.Black)
+                    {
+                        DashStyle =
+                            System.Drawing.Drawing2D.DashStyle.Dash
+                    };
+                    g.DrawLine(cutPen, area.Left, y, area.Right, y);
+                    y += 14;
+
+                    g.FillRectangle(band, area.Left, y,
+                        area.Width, 34);
+                    g.DrawString(
+                        fa ? "صورتجلسه برگشت اموال"
+                           : "Asset Return Record",
+                        headFont, white,
+                        new RectangleF(area.Left, y + 7,
+                            area.Width, 22), center);
+                    y += 46;
+
+                    string returnText = fa
+                        ? $"اینجانب {person.FirstName} {person.LastName} اموال فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت سلامت «{returnCondition ?? "............"}» به سازمان برگشت دادم."
+                        : $"I, {person.FirstName} {person.LastName}, returned the assets above on {LanguageService.FormatDate(DateTime.Now)} in condition \"{returnCondition ?? "............"}\".";
+
+                    var returnSize = g.MeasureString(
+                        returnText, bodyFont, area.Width, side);
+                    g.DrawString(returnText, bodyFont, ink,
+                        new RectangleF(area.Left, y,
+                            area.Width, returnSize.Height), side);
+                    y += returnSize.Height + 8;
+
+                    if (!string.IsNullOrWhiteSpace(returnNote))
+                    {
+                        string noteLine = (fa ? "توضیحات: " : "Note: ")
+                            + returnNote;
+                        var noteSize = g.MeasureString(
+                            noteLine, bodyFont, area.Width, side);
+                        g.DrawString(noteLine, bodyFont, ink,
+                            new RectangleF(area.Left, y,
+                                area.Width, noteSize.Height), side);
+                        y += noteSize.Height + 8;
+                    }
+
+                    string[] returnTitles = fa
+                        ? new[] { "برگشت‌دهنده", "برگشت‌گیرنده" }
+                        : new[] { "Returned by", "Received by" };
+
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float boxX = fa
+                            ? area.Right - boxW - i * (boxW + 30)
+                            : area.Left + i * (boxW + 30);
+
+                        g.DrawRectangle(linePen, boxX, y, boxW, 110);
+                        g.DrawString(returnTitles[i], headFont, ink,
+                            new RectangleF(boxX, y + 8, boxW, 20),
+                            center);
+                        g.DrawString(
+                            fa ? "نام و نام خانوادگی: ............"
+                               : "Full name: ............",
+                            bodyFont, ink,
+                            new RectangleF(boxX + 10, y + 36,
+                                boxW - 20, 20), side);
+                        g.DrawString(
+                            fa ? "امضا و اثر انگشت:"
+                               : "Signature and fingerprint:",
+                            bodyFont, ink,
+                            new RectangleF(boxX + 10, y + 62,
+                                boxW - 20, 20), side);
+                        g.DrawString(
+                            fa ? "تاریخ: ............"
+                               : "Date: ............",
+                            bodyFont, ink,
+                            new RectangleF(boxX + 10, y + 86,
                                 boxW - 20, 20), side);
                     }
 
