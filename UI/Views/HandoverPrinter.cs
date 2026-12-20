@@ -294,8 +294,8 @@ namespace UI.Views
                     }
 
                     string[] returnTitles = fa
-                        ? new[] { "برگشت‌دهنده", "برگشت‌گیرنده" }
-                        : new[] { "Returned by", "Received by" };
+                        ? new[] { "تحویل‌گیرنده", "تحویل‌دهنده" }
+                        : new[] { "Receiver", "Deliverer" };
 
                     for (int i = 0; i < 2; i++)
                     {
