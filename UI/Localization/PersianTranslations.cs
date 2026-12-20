@@ -17,6 +17,7 @@ namespace UI.Localization
             ["Users & Roles"] = "کاربران و نقش‌ها",
             ["Users"] = "کاربران",
             ["Roles"] = "نقش‌ها",
+            ["Return from {0}"] = "برگشت از {0}",
             ["Condition"] = "وضعیت سلامت مال",
             ["Healthy"] = "سالم",
             ["Damaged"] = "خراب",
