@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Data.Migrations
+namespace AssetTracker.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261220080406_AddAssetConditionHistories")]
