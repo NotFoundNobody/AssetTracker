@@ -190,7 +190,7 @@ namespace UI.Views
                         nextRow++;
                     }
 
-                    if (nextRow < assets.Count)
+                    if (!returnOnly && nextRow < assets.Count)
                     {
                         e.HasMorePages = true;
                         return;
