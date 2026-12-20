@@ -428,29 +428,33 @@ namespace UI.Views
                 };
                 grid.Columns.Add(new DataGridViewCheckBoxColumn
                 {
-                    Name = "Pick", HeaderText = "Return", Width = 60
+                    Name = "Pick", HeaderText = LanguageService.T("Return"), Width = 60
                 });
-                grid.Columns.Add("Code", "Asset Code");
-                grid.Columns.Add("Name", "Asset");
-                grid.Columns.Add("Type", "Type");
+                grid.Columns.Add("Code", LanguageService.T("Asset Code"));
+                grid.Columns.Add("Name", LanguageService.T("Asset"));
+                grid.Columns.Add("Type", LanguageService.T("Type"));
                 var conditionColumn = new DataGridViewComboBoxColumn
                 {
-                    Name = "Condition", HeaderText = "Condition"
+                    Name = "Condition", HeaderText = LanguageService.T("Condition")
                 };
                 conditionColumn.Items.AddRange(
-                    "Healthy", "Damaged", "Needs Repair",
-                    "Worn", "Incomplete");
+                    LanguageService.T("Healthy"),
+                    LanguageService.T("Damaged"),
+                    LanguageService.T("Needs Repair"),
+                    LanguageService.T("Worn"),
+                    LanguageService.T("Incomplete"));
                 grid.Columns.Add(conditionColumn);
 
                 foreach (var asset in held)
                     grid.Rows.Add(true,
                         asset.EquipmentAssetNumber,
-                        asset.Name, asset.TypeName, "Healthy");
+                        asset.Name, asset.TypeName,
+                        LanguageService.T("Healthy"));
 
                 var noteBox = new TextBox
                 {
                     Dock = DockStyle.Bottom, Height = 36,
-                    PlaceholderText = "Note (optional)"
+                    PlaceholderText = LanguageService.T("Note (optional)")
                 };
 
                 var buttons = new FlowLayoutPanel
@@ -475,9 +479,10 @@ namespace UI.Views
                         if (grid.Rows[i].Cells["Pick"].Value
                                 is true)
                         {
-                            held[i].Condition = LanguageService.T(
+                            held[i].Condition =
                                 grid.Rows[i].Cells["Condition"]
-                                    .Value?.ToString() ?? "Healthy");
+                                    .Value?.ToString() ??
+                                LanguageService.T("Healthy");
                             list.Add(held[i]);
                         }
                     }
