@@ -236,7 +236,7 @@ namespace UI.Views
                     // Return prints alone, lower on the sheet,
                     // so it can go on the handover sheet itself.
                     if (returnOnly)
-                        y = area.Top + area.Height * 0.52F;
+                        y = area.Top;
                     else
                         return;
                     using var cutPen = new Pen(Color.Black)
@@ -248,14 +248,14 @@ namespace UI.Views
                     y += 14;
 
                     g.FillRectangle(band, area.Left, y,
-                        area.Width, 34);
+                        area.Width, 46);
                     g.DrawString(
-                        fa ? "صورتجلسه برگشت اموال"
-                           : "Asset Return Record",
-                        headFont, white,
-                        new RectangleF(area.Left, y + 7,
-                            area.Width, 22), center);
-                    y += 46;
+                        fa ? "فرم برگشت اموال"
+                           : "Asset Return Form",
+                        titleFont, white,
+                        new RectangleF(area.Left, y + 10,
+                            area.Width, 28), center);
+                    y += 62;
 
                     string returnText = fa
                         ? $"اینجانب {person.FirstName} {person.LastName} اموال فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت سلامت «{returnCondition ?? "............"}» به سازمان برگشت دادم."
