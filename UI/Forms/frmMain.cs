@@ -100,7 +100,7 @@ namespace UI.Forms
 
         private void BuildShell()
         {
-            Text = "AssetTracker";
+            Text = "AssetTracker " + AppVersion.Display;
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.None;
             MinimumSize = new Size(1050, 700);
@@ -262,7 +262,7 @@ namespace UI.Forms
 
             var brandSubtitle = new Label
             {
-                Text = "MANAGEMENT CONSOLE",
+                Text = "MANAGEMENT CONSOLE  " + AppVersion.Display,
                 Location = new Point(77, 54),
                 Size = new Size(155, 17),
                 Font = new Font(AppFont.Name, 7F, FontStyle.Bold),
