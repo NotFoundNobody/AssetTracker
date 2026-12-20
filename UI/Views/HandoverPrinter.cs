@@ -125,22 +125,43 @@ namespace UI.Views
                         }
                     }
 
-                    string[] headers = fa
-                        ? new[] { "ردیف", "کد اموال", "نام مال",
-                                  "نوع", "وضعیت هنگام تحویل",
-                                  "تاریخ تحویل" }
-                        : new[] { "Row", "Asset Code", "Asset",
-                                  "Type", "Condition", "Handover Date" };
+                    if (returnOnly)
+                    {
+                        g.FillRectangle(band, area.Left, y,
+                            area.Width, 46);
+                        g.DrawString(
+                            fa ? "فرم برگشت اموال"
+                               : "Asset Return Form",
+                            titleFont, white,
+                            new RectangleF(area.Left, y + 10,
+                                area.Width, 28), center);
+                        y += 62;
+                    }
+
+                    string[] headers = returnOnly
+                        ? (fa
+                            ? new[] { "ردیف", "کد اموال", "نام مال",
+                                      "نوع", "وضعیت هنگام برگشت",
+                                      "تاریخ برگشت" }
+                            : new[] { "Row", "Asset Code", "Asset",
+                                      "Type", "Return Condition",
+                                      "Return Date" })
+                        : (fa
+                            ? new[] { "ردیف", "کد اموال", "نام مال",
+                                      "نوع", "وضعیت هنگام تحویل",
+                                      "تاریخ تحویل" }
+                            : new[] { "Row", "Asset Code", "Asset",
+                                      "Type", "Condition",
+                                      "Handover Date" });
 
                     float[] widths = { 45, 95, 150, 100, 130, 140 };
                     float scale = area.Width / 660F;
 
                     float x = area.Left;
-                    if (!returnOnly)
                     g.FillRectangle(band, area.Left, y,
                         area.Width, 28);
 
-                    for (int i = 0; !returnOnly && i < headers.Length; i++)
+                    for (int i = 0; i < headers.Length; i++)
                     {
                         int col = fa ? headers.Length - 1 - i : i;
                         float w = widths[col] * scale;
@@ -149,9 +170,9 @@ namespace UI.Views
                         x += w;
                     }
 
-                    if (!returnOnly) y += 28;
+                    y += 28;
 
-                    while (!returnOnly && nextRow < assets.Count)
+                    while (nextRow < assets.Count)
                     {
                         if (y + 30 > area.Bottom - 150)
                             break;
@@ -164,10 +185,12 @@ namespace UI.Views
                             asset.Name,
                             asset.TypeName,
                             condition ??
-                            (string.IsNullOrWhiteSpace(asset.Condition)
+                            (string.IsNullOrWhiteSpace((returnOnly && !string.IsNullOrWhiteSpace(asset.Condition) ? asset.Condition : asset.Condition))
                                 ? LanguageService.T("Healthy")
-                                : asset.Condition),
-                            asset.AssignedAt == null
+                                : (returnOnly && !string.IsNullOrWhiteSpace(asset.Condition) ? asset.Condition : asset.Condition)),
+                            returnOnly
+                                ? LanguageService.FormatDate(DateTime.Now)
+                                : asset.AssignedAt == null
                                 ? string.Empty
                                 : LanguageService.FormatDate(
                                     asset.AssignedAt.Value)
@@ -190,7 +213,7 @@ namespace UI.Views
                         nextRow++;
                     }
 
-                    if (!returnOnly && nextRow < assets.Count)
+                    if (nextRow < assets.Count)
                     {
                         e.HasMorePages = true;
                         return;
@@ -247,18 +270,8 @@ namespace UI.Views
                     g.DrawLine(cutPen, area.Left, y, area.Right, y);
                     y += 14;
 
-                    g.FillRectangle(band, area.Left, y,
-                        area.Width, 46);
-                    g.DrawString(
-                        fa ? "فرم برگشت اموال"
-                           : "Asset Return Form",
-                        titleFont, white,
-                        new RectangleF(area.Left, y + 10,
-                            area.Width, 28), center);
-                    y += 62;
-
                     string returnText = fa
-                        ? $"اینجانب {person.FirstName} {person.LastName} اموال فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت سلامت «{returnCondition ?? "............"}» به سازمان برگشت دادم."
+                        ? $"اینجانب {person.FirstName} {person.LastName} اموال جدول فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت سلامت «{returnCondition ?? "............"}» به سازمان برگشت دادم."
                         : $"I, {person.FirstName} {person.LastName}, returned the assets above on {LanguageService.FormatDate(DateTime.Now)} in condition \"{returnCondition ?? "............"}\".";
 
                     var returnSize = g.MeasureString(
