@@ -100,13 +100,13 @@ namespace UI.Forms
 
         private void BuildShell()
         {
-            Text = "AssetTracker";
+            Text = "AssetTracker " + AppVersion.Display;
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.None;
             MinimumSize = new Size(1050, 700);
             Size = new Size(1440, 900);
             BackColor = CanvasColor;
-            Font = new Font("Segoe UI", 9.5F);
+            Font = new Font(AppFont.Name, 9.5F);
             DoubleBuffered = true;
             KeyPreview = true;
 
@@ -243,7 +243,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     "AT",
-                    new Font("Segoe UI", 11F, FontStyle.Bold),
+                    new Font(AppFont.Name, 11F, FontStyle.Bold),
                     logo.ClientRectangle,
                     Color.White,
                     TextFormatFlags.HorizontalCenter |
@@ -255,17 +255,17 @@ namespace UI.Forms
                 Text = "AssetTracker",
                 Location = new Point(76, 29),
                 Size = new Size(155, 24),
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 12F, FontStyle.Bold),
                 ForeColor = Color.White,
                 BackColor = SidebarColor
             };
 
             var brandSubtitle = new Label
             {
-                Text = "MANAGEMENT CONSOLE",
+                Text = "MANAGEMENT CONSOLE  " + AppVersion.Display,
                 Location = new Point(77, 54),
                 Size = new Size(155, 17),
-                Font = new Font("Segoe UI", 7F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 7F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(155, 169, 195),
                 BackColor = SidebarColor
             };
@@ -290,7 +290,7 @@ namespace UI.Forms
             {
                 Text = "WORKSPACE",
                 Size = new Size(215, 26),
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(135, 150, 178),
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = SidebarColor,
@@ -360,7 +360,7 @@ namespace UI.Forms
                 Text = "●  LIVE WORKSPACE",
                 Location = new Point(20, 10),
                 Size = new Size(210, 20),
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(135, 205, 177),
                 BackColor = SidebarColor
             };
@@ -370,7 +370,7 @@ namespace UI.Forms
                 Text = "Connected to local database",
                 Location = new Point(20, 30),
                 Size = new Size(210, 18),
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font(AppFont.Name, 8F),
                 ForeColor = Color.FromArgb(153, 165, 188),
                 BackColor = SidebarColor
             };
@@ -381,7 +381,7 @@ namespace UI.Forms
                 Text = "↪   Sign out",
                 Location = new Point(15, 62),
                 Size = new Size(218, 39),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(255, 190, 195),
                 BackColor = Color.FromArgb(37, 49, 74),
                 FlatStyle = FlatStyle.Flat,
@@ -464,7 +464,7 @@ namespace UI.Forms
                 Text = "Overview",
                 Location = new Point(27, 12),
                 Size = new Size(400, 29),
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 16F, FontStyle.Bold),
                 ForeColor = TextColor,
                 BackColor = Color.White
             };
@@ -474,7 +474,7 @@ namespace UI.Forms
                 Text = "Your asset operations at a glance",
                 Location = new Point(29, 44),
                 Size = new Size(450, 20),
-                Font = new Font("Segoe UI", 9F),
+                Font = new Font(AppFont.Name, 9F),
                 ForeColor = MutedColor,
                 BackColor = Color.White
             };
@@ -500,7 +500,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     GetUserInitials(),
-                    new Font("Segoe UI", 10F, FontStyle.Bold),
+                    new Font(AppFont.Name, 10F, FontStyle.Bold),
                     _userAvatar.ClientRectangle,
                     PrimaryColor,
                     TextFormatFlags.HorizontalCenter |
@@ -511,7 +511,7 @@ namespace UI.Forms
             {
                 AutoEllipsis = true,
                 Size = new Size(130, 22),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9F, FontStyle.Bold),
                 ForeColor = TextColor,
                 BackColor = Color.White,
                 Text = GetUserDisplayName()
@@ -520,7 +520,7 @@ namespace UI.Forms
             _userRoleLabel = new Label
             {
                 Size = new Size(130, 18),
-                Font = new Font("Segoe UI", 8F),
+                Font = new Font(AppFont.Name, 8F),
                 ForeColor = MutedColor,
                 BackColor = Color.White,
                 Text = GetUserRole()
@@ -531,7 +531,7 @@ namespace UI.Forms
                 Text = "LIVE DATA",
                 Size = new Size(92, 29),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 8F, FontStyle.Bold),
                 ForeColor = PrimaryColor,
                 BackColor = Color.FromArgb(235, 241, 255)
             };
@@ -620,7 +620,7 @@ namespace UI.Forms
                 Text = text,
                 Size = new Size(34, 31),
                 Location = new Point(0, 25),
-                Font = new Font("Segoe UI", 12F),
+                Font = new Font(AppFont.Name, 12F),
                 ForeColor = TextColor,
                 BackColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -935,7 +935,7 @@ namespace UI.Forms
                     Text = "Workspace overview",
                     Location = new Point(0, 0),
                     Size = new Size(420, 26),
-                    Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 12F, FontStyle.Bold),
                     ForeColor = TextColor,
                     BackColor = CanvasColor
                 };
@@ -945,7 +945,7 @@ namespace UI.Forms
                     Text = "Key metrics and recent activity",
                     Location = new Point(1, 27),
                     Size = new Size(420, 20),
-                    Font = new Font("Segoe UI", 9F),
+                    Font = new Font(AppFont.Name, 9F),
                     ForeColor = MutedColor,
                     BackColor = CanvasColor
                 };
@@ -955,7 +955,7 @@ namespace UI.Forms
                     Text = "LIVE DATA  •  LAST 6 MONTHS",
                     Size = new Size(225, 23),
                     TextAlign = ContentAlignment.MiddleRight,
-                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 8F, FontStyle.Bold),
                     ForeColor = MutedColor,
                     BackColor = CanvasColor
                 };
@@ -999,7 +999,7 @@ namespace UI.Forms
                 {
                     DropDownStyle = ComboBoxStyle.DropDownList,
                     Size = new Size(110, 26),
-                    Font = new Font("Segoe UI", 8.5F)
+                    Font = new Font(AppFont.Name, 8.5F)
                 };
                 _chartRangeCombo.Items.AddRange(new object[]
                 {
@@ -1012,7 +1012,7 @@ namespace UI.Forms
                 _chartDetailLabel = new Label
                 {
                     Text = "Select a bar to see its value",
-                    Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 8.5F, FontStyle.Bold),
                     ForeColor = PrimaryColor,
                     BackColor = Color.White,
                     Size = new Size(260, 20)
@@ -1055,7 +1055,7 @@ namespace UI.Forms
                 {
                     Text = "↻  Refresh",
                     Size = new Size(105, 30),
-                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 9F, FontStyle.Bold),
                     ForeColor = PrimaryColor,
                     BackColor = Color.White,
                     FlatStyle = FlatStyle.Flat,
@@ -1343,7 +1343,7 @@ namespace UI.Forms
                 if (elapsed.TotalDays < 30)
                     return $"{(int)elapsed.TotalDays} days ago";
 
-                return occurredAt.ToString("yyyy-MM-dd");
+                return LanguageService.FormatDate(occurredAt);
             }
 
             private void LayoutDashboard()
@@ -1403,7 +1403,7 @@ namespace UI.Forms
                     Text = title,
                     Location = new Point(19, 16),
                     Size = new Size(320, 25),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 11F, FontStyle.Bold),
                     ForeColor = TextColor,
                     BackColor = Color.White
                 };
@@ -1413,7 +1413,7 @@ namespace UI.Forms
                     Text = subtitle,
                     Location = new Point(20, 42),
                     Size = new Size(340, 19),
-                    Font = new Font("Segoe UI", 8.5F),
+                    Font = new Font(AppFont.Name, 8.5F),
                     ForeColor = MutedColor,
                     BackColor = Color.White
                 };
@@ -1460,7 +1460,7 @@ namespace UI.Forms
                     Text = "Recent activity",
                     Location = new Point(19, 15),
                     Size = new Size(300, 25),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 11F, FontStyle.Bold),
                     ForeColor = TextColor,
                     BackColor = Color.White
                 });
@@ -1470,7 +1470,7 @@ namespace UI.Forms
                     Text = "Latest records from your workspace",
                     Location = new Point(20, 41),
                     Size = new Size(340, 19),
-                    Font = new Font("Segoe UI", 8.5F),
+                    Font = new Font(AppFont.Name, 8.5F),
                     ForeColor = MutedColor,
                     BackColor = Color.White
                 });
@@ -1498,7 +1498,7 @@ namespace UI.Forms
                     Text = "Quick actions",
                     Location = new Point(19, 15),
                     Size = new Size(250, 25),
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 11F, FontStyle.Bold),
                     ForeColor = TextColor,
                     BackColor = Color.White
                 });
@@ -1508,7 +1508,7 @@ namespace UI.Forms
                     Text = "Jump straight into a task",
                     Location = new Point(20, 41),
                     Size = new Size(280, 19),
-                    Font = new Font("Segoe UI", 8.5F),
+                    Font = new Font(AppFont.Name, 8.5F),
                     ForeColor = MutedColor,
                     BackColor = Color.White
                 });
@@ -1552,7 +1552,7 @@ namespace UI.Forms
                     Size = new Size(250, 42),
                     BackColor = Color.FromArgb(248, 250, 254),
                     ForeColor = TextColor,
-                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    Font = new Font(AppFont.Name, 9F, FontStyle.Bold),
                     TextAlign = ContentAlignment.MiddleLeft,
                     Padding = new Padding(10, 0, 0, 0),
                     FlatStyle = FlatStyle.Flat,
@@ -1605,7 +1605,7 @@ namespace UI.Forms
                 FlatAppearance.BorderSize = 0;
                 BackColor = SidebarColor;
                 ForeColor = Color.White;
-                Font = new Font("Segoe UI", 9.5F);
+                Font = new Font(AppFont.Name, 9.5F);
                 Cursor = Cursors.Hand;
                 Text = string.Empty;
                 UseVisualStyleBackColor = false;
@@ -1673,7 +1673,7 @@ namespace UI.Forms
                     e.Graphics,
                     LanguageService.T(_caption),
                     new Font(
-                        "Segoe UI", 9.5F,
+                        AppFont.Name, 9.5F,
                         _isActive ? FontStyle.Bold : FontStyle.Regular),
                     new Rectangle(57, 0, Width - 70, Height),
                     _isActive ? Color.White : Color.FromArgb(205, 214, 231),
@@ -1831,7 +1831,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T(_title),
-                    new Font("Segoe UI", 9F),
+                    new Font(AppFont.Name, 9F),
                     new Rectangle(17, 15, Math.Max(75, Width - 82), 27),
                     MutedColor,
                     TextFormatFlags.Left |
@@ -1841,7 +1841,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     _value,
-                    new Font("Segoe UI", 23F, FontStyle.Bold),
+                    new Font(AppFont.Name, 23F, FontStyle.Bold),
                     new Rectangle(17, 43, Width - 30, 38),
                     TextColor,
                     TextFormatFlags.Left |
@@ -1851,7 +1851,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T(_change),
-                    new Font("Segoe UI", 8F, FontStyle.Bold),
+                    new Font(AppFont.Name, 8F, FontStyle.Bold),
                     new Rectangle(17, 88, Width - 25, 23),
                     _change.StartsWith("↑")
                         ? Color.FromArgb(30, 155, 111)
@@ -1966,9 +1966,9 @@ namespace UI.Forms
                 using var gridPen = new Pen(
                     Color.FromArgb(233, 237, 244));
 
-                using var axisFont = new Font("Segoe UI", 7.5F);
+                using var axisFont = new Font(AppFont.Name, 7.5F);
                 using var valueFont = new Font(
-                    "Segoe UI", 7.5F, FontStyle.Bold);
+                    AppFont.Name, 7.5F, FontStyle.Bold);
 
                 int maxValue = _values.Length == 0
                     ? 1
@@ -2172,7 +2172,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     Total.ToString("N0"),
-                    new Font("Segoe UI", 12F, FontStyle.Bold),
+                    new Font(AppFont.Name, 12F, FontStyle.Bold),
                     new Rectangle(
                         center.X, center.Y + 4,
                         center.Width, center.Height / 2),
@@ -2183,7 +2183,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T("TOTAL"),
-                    new Font("Segoe UI", 7F, FontStyle.Bold),
+                    new Font(AppFont.Name, 7F, FontStyle.Bold),
                     new Rectangle(
                         center.X, center.Y + center.Height / 2 - 1,
                         center.Width, 18),
@@ -2196,8 +2196,8 @@ namespace UI.Forms
                     54, Math.Max(30,
                         (Height - 5) / Math.Max(1, _values.Length)));
 
-                using var nameFont = new Font("Segoe UI", 8F, FontStyle.Bold);
-                using var valueFont = new Font("Segoe UI", 10F, FontStyle.Bold);
+                using var nameFont = new Font(AppFont.Name, 8F, FontStyle.Bold);
+                using var valueFont = new Font(AppFont.Name, 10F, FontStyle.Bold);
 
                 for (int i = 0; i < _values.Length; i++)
                 {
@@ -2282,7 +2282,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T(_title),
-                    new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                    new Font(AppFont.Name, 8.5F, FontStyle.Bold),
                     new Rectangle(18, 0, textWidth, 19),
                     TextColor,
                     TextFormatFlags.Left |
@@ -2292,7 +2292,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T(_detail),
-                    new Font("Segoe UI", 7.5F),
+                    new Font(AppFont.Name, 7.5F),
                     new Rectangle(18, 18, textWidth, 17),
                     MutedColor,
                     TextFormatFlags.Left |
@@ -2302,7 +2302,7 @@ namespace UI.Forms
                 TextRenderer.DrawText(
                     e.Graphics,
                     LanguageService.T(_time),
-                    new Font("Segoe UI", 7F),
+                    new Font(AppFont.Name, 7F),
                     new Rectangle(
                         Width - timeWidth, 3,
                         timeWidth - 2, 17),

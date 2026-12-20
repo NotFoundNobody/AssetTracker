@@ -27,7 +27,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "My profile",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -39,7 +39,7 @@ namespace UI.Views
                     $"{CurrentUserContext.DisplayName} " +
                     $"({CurrentUserContext.Username}) - " +
                     string.Join(", ", CurrentUserContext.Roles),
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Top,
                 Height = 32
@@ -73,7 +73,7 @@ namespace UI.Views
             var languageLabel = new Label
             {
                 Text = "Display language",
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 11, FontStyle.Bold),
                 AutoSize = true,
                 Margin = new Padding(0, 14, 0, 6)
             };
@@ -82,7 +82,7 @@ namespace UI.Views
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Width = 220,
-                Font = new Font("Segoe UI", 11)
+                Font = new Font(AppFont.Name, 11)
             };
 
             foreach (var language in LanguageService.Supported)
@@ -108,7 +108,7 @@ namespace UI.Views
             var languageNote = new Label
             {
                 Text = "Language is saved for your user only, outside the database.",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.FromArgb(124, 135, 153),
                 AutoSize = true
             };
@@ -126,7 +126,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -145,7 +145,7 @@ namespace UI.Views
             return new Label
             {
                 Text = text,
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 10, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 AutoSize = true,
                 Margin = new Padding(0, 6, 0, 4)
@@ -158,7 +158,7 @@ namespace UI.Views
             {
                 Width = 260,
                 Height = 32,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 PlaceholderText = placeholder,
                 ReadOnly = !canEdit,
                 Margin = new Padding(0, 0, 0, 10)
@@ -176,7 +176,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };

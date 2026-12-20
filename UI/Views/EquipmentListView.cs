@@ -57,7 +57,7 @@ namespace UI.Views
             var titleLabel = new Label
             {
                 Text = "Assets",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = _textColor,
                 AutoSize = true,
                 Location = new Point(0, 0)
@@ -66,7 +66,7 @@ namespace UI.Views
             var descriptionLabel = new Label
             {
                 Text = "Register equipment, assign it to people, and track returns.",
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 ForeColor = Color.Gray,
                 AutoSize = true,
                 Location = new Point(3, 43)
@@ -75,7 +75,7 @@ namespace UI.Views
             _countLabel = new Label
             {
                 Text = "Total assets: 0",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 10, FontStyle.Bold),
                 ForeColor = _primaryColor,
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
@@ -100,7 +100,7 @@ namespace UI.Views
 
             _searchBox = new TextBox
             {
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(0, 8),
                 Height = 32,
@@ -160,7 +160,7 @@ namespace UI.Views
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 EnableHeadersVisualStyles = false,
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 GridColor = Color.FromArgb(230, 234, 240)
             };
 
@@ -168,7 +168,7 @@ namespace UI.Views
                 Color.FromArgb(235, 240, 248);
             _grid.ColumnHeadersDefaultCellStyle.ForeColor = _textColor;
             _grid.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
+                new Font(AppFont.Name, 10, FontStyle.Bold);
             _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8);
             _grid.ColumnHeadersHeight = 44;
             _grid.DefaultCellStyle.Padding = new Padding(8);
@@ -185,11 +185,13 @@ namespace UI.Views
                 nameof(EquipmentDto.StatusName));
             AddColumn("HolderName", "Current Holder",
                 nameof(EquipmentDto.HolderName));
+            AddColumn("Condition", "Condition",
+                nameof(EquipmentDto.Condition));
 
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Height = 28,
                 Dock = DockStyle.Bottom,
@@ -256,7 +258,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -426,25 +428,39 @@ namespace UI.Views
                 }
 
                 using var form = CreateDialog(
-                    $"Assign {equipment.Name}", 520, 340);
+                    $"Assign {equipment.Name}", 520, 430);
 
                 var personCombo = new ComboBox
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList,
                     DataSource = people
                         .Select(p => new PersonItem(p))
                         .ToList()
                 };
 
+                var conditionCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font(AppFont.Name, 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                conditionCombo.Items.AddRange(new object[]
+                {
+                    "Healthy", "Damaged", "Needs Repair",
+                    "Worn", "Incomplete"
+                });
+                conditionCombo.SelectedIndex = 0;
+
                 var descriptionBox = new TextBox
                 {
                     Dock = DockStyle.Top,
                     Height = 70,
                     Multiline = true,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     PlaceholderText = "Note (optional)"
                 };
 
@@ -452,6 +468,47 @@ namespace UI.Views
                     "Assign", Color.FromArgb(28, 165, 136));
                 assignButton.Dock = DockStyle.Bottom;
                 assignButton.Height = 40;
+
+                var printButton = CreateButton(
+                    "Print Handover Form",
+                    Color.FromArgb(37, 78, 160));
+                printButton.Dock = DockStyle.Bottom;
+                printButton.Height = 40;
+
+                printButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        if (personCombo.SelectedItem is not PersonItem item)
+                        {
+                            ShowInfo("Please select a person.");
+                            return;
+                        }
+
+                        var asset = new EquipmentDto
+                        {
+                            EquipmentAssetNumber =
+                                equipment.EquipmentAssetNumber,
+                            Name = equipment.Name,
+                            TypeName = equipment.TypeName,
+                            StatusName = equipment.StatusName,
+                            AssignedAt = DateTime.Now
+                        };
+
+                        HandoverPrinter.Print(
+                            form, item.Person,
+                            new List<EquipmentDto> { asset },
+                            descriptionBox.Text,
+                            LanguageService.T(
+                                conditionCombo.Text));
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print handover");
+                        ShowError(
+                            "Could not print the handover form.");
+                    }
+                };
 
                 var panel = new Panel
                 {
@@ -461,13 +518,22 @@ namespace UI.Views
                 };
 
                 panel.Controls.Add(assignButton);
+                panel.Controls.Add(printButton);
                 panel.Controls.Add(descriptionBox);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Condition",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(conditionCombo);
                 panel.Controls.Add(new Label
                 {
                     Text = "Note",
                     Dock = DockStyle.Top,
                     Height = 24,
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
                 });
                 panel.Controls.Add(personCombo);
                 panel.Controls.Add(new Label
@@ -475,7 +541,7 @@ namespace UI.Views
                     Text = "Assign to",
                     Dock = DockStyle.Top,
                     Height = 24,
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
                 });
 
                 form.Controls.Add(panel);
@@ -496,7 +562,10 @@ namespace UI.Views
                         var result = await _transactionService.AssignAsync(
                             equipment.EquipmentID,
                             item.Person.PersonID.Value,
-                            descriptionBox.Text);
+                            descriptionBox.Text +
+                            " | " + LanguageService.T("Condition") +
+                            ": " + LanguageService.T(
+                                conditionCombo.Text));
 
                         if (!result.Success)
                         {
@@ -539,24 +608,141 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = LocalizedMessageBox.Show(
-                    $"Return {equipment.Name} from {equipment.HolderName}?",
-                    "Confirm Return",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
+                using var form = CreateDialog(
+                    $"Return {equipment.Name}", 520, 430);
 
-                if (answer != DialogResult.Yes)
-                    return;
+                var conditionCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font(AppFont.Name, 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                conditionCombo.Items.AddRange(new object[]
+                {
+                    "Healthy", "Damaged", "Needs Repair",
+                    "Worn", "Incomplete"
+                });
+                conditionCombo.SelectedIndex = 0;
 
-                var result = await _transactionService
-                    .ReturnAsync(equipment.EquipmentID, null);
+                var descriptionBox = new TextBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 70,
+                    Multiline = true,
+                    Font = new Font(AppFont.Name, 11),
+                    PlaceholderText = "Note (optional)"
+                };
 
-                ShowResult(result, "Asset returned.");
+                var printReturnButton = CreateButton(
+                    "Print Return Form",
+                    Color.FromArgb(70, 110, 190));
+                printReturnButton.Dock = DockStyle.Bottom;
+                printReturnButton.Height = 40;
+                printReturnButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        var holder = new PersonDto
+                        {
+                            FirstName = equipment.HolderName ?? string.Empty,
+                            LastName = string.Empty
+                        };
+
+                        HandoverPrinter.Print(
+                            form, holder,
+                            new List<EquipmentDto> { equipment },
+                            null,
+                            LanguageService.T(conditionCombo.Text),
+                            LanguageService.T(conditionCombo.Text),
+                            descriptionBox.Text,
+                            returnOnly: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print return form");
+                    }
+                };
+
+                var returnButton = CreateButton(
+                    "Return", Color.FromArgb(242, 169, 70));
+                returnButton.Dock = DockStyle.Bottom;
+                returnButton.Height = 40;
+
+                var panel = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    Padding = new Padding(24),
+                    BackColor = _backgroundColor
+                };
+
+                panel.Controls.Add(returnButton);
+                panel.Controls.Add(printReturnButton);
+                panel.Controls.Add(descriptionBox);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Note",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(conditionCombo);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Condition",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(new Label
+                {
+                    Text = LanguageService.T(
+                        $"Return from {equipment.HolderName}"),
+                    Dock = DockStyle.Top,
+                    Height = 28,
+                    Font = new Font(AppFont.Name, 10, FontStyle.Bold)
+                });
+
+                form.Controls.Add(panel);
+
+                returnButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        returnButton.Enabled = false;
+
+                        string note = descriptionBox.Text +
+                            " | " + LanguageService.T("Condition") +
+                            ": " + LanguageService.T(
+                                conditionCombo.Text);
+
+                        var result = await _transactionService
+                            .ReturnAsync(equipment.EquipmentID, note);
+
+                        if (!result.Success)
+                        {
+                            ShowError(result.Error ?? "Return failed.");
+                            returnButton.Enabled = true;
+                            return;
+                        }
+
+                        form.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Return asset");
+                        ShowError("Could not return the asset.");
+                        returnButton.Enabled = true;
+                    }
+                };
+
+                LanguageService.Apply(form);
+                form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
             catch (Exception ex)
             {
-                Program.LogException(ex, "Return asset");
+                Program.LogException(ex, "Return asset dialog");
                 ShowError("Could not return the asset.");
             }
         }

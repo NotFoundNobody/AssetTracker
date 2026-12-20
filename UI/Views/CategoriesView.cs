@@ -31,7 +31,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "Categories",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -40,7 +40,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -105,7 +105,7 @@ namespace UI.Views
             var header = new Label
             {
                 Text = title,
-                Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 13, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 34
@@ -160,7 +160,7 @@ namespace UI.Views
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                Font = new Font("Segoe UI", 10)
+                Font = new Font(AppFont.Name, 10)
             };
 
             grid.Columns.Add(new DataGridViewTextBoxColumn
@@ -191,7 +191,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -238,7 +238,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 32,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     Text = item?.Name ?? string.Empty
                 };
 
@@ -247,7 +247,7 @@ namespace UI.Views
                     Dock = DockStyle.Top,
                     Height = 64,
                     Multiline = true,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     Text = item?.Description ?? string.Empty
                 };
 
@@ -269,7 +269,7 @@ namespace UI.Views
                     Text = "Description",
                     Dock = DockStyle.Top,
                     Height = 24,
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
                 });
                 panel.Controls.Add(nameBox);
                 panel.Controls.Add(new Label
@@ -277,7 +277,7 @@ namespace UI.Views
                     Text = "Name",
                     Dock = DockStyle.Top,
                     Height = 24,
-                    Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
                 });
 
                 form.Controls.Add(panel);

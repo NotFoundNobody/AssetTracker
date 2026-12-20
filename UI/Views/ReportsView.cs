@@ -43,7 +43,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "Reports",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -52,15 +52,15 @@ namespace UI.Views
             var toolbar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 52,
-                WrapContents = false
+                Height = 104,
+                WrapContents = true
             };
 
             _reportCombo = new ComboBox
             {
                 Width = 230,
                 Height = 34,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
 
@@ -70,7 +70,22 @@ namespace UI.Views
                 "Equipment by Type",
                 "Assets by Holder",
                 "Open Assignments",
-                "Transaction History"
+                "Transaction History",
+                "Person Assets",
+                "Equipment History",
+                "Full Inventory",
+                "Warehouse Assets",
+                "Assets Without Holder",
+                "Deliveries In Range",
+                "Returns In Range",
+                "Transfers In Range",
+                "Broken Assets",
+                "Awaiting Repair",
+                "Out Of Service",
+                "Missing Assets",
+                "Scrapped Assets",
+                "Awaiting Scrap",
+                "Incomplete Info"
             });
 
             _reportCombo.SelectedIndex = 0;
@@ -78,14 +93,14 @@ namespace UI.Views
             _fromPicker = new DateTimePicker
             {
                 Width = 140,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 Value = DateTime.Today.AddMonths(-1)
             };
 
             _toPicker = new DateTimePicker
             {
                 Width = 140,
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 Value = DateTime.Today
             };
 
@@ -95,6 +110,8 @@ namespace UI.Views
                 "Export CSV", Color.FromArgb(39, 174, 96));
             var excelButton = CreateButton(
                 "Export Excel", Color.FromArgb(28, 130, 76));
+            var printButton = CreateButton(
+                "Print", Color.FromArgb(37, 99, 235));
 
             runButton.Visible =
                 CurrentUserContext.Has("Report.View");
@@ -102,19 +119,63 @@ namespace UI.Views
                 CurrentUserContext.Has("Report.Export");
             excelButton.Visible =
                 CurrentUserContext.Has("Report.Export");
+            printButton.Visible =
+                CurrentUserContext.Has("Report.View");
 
             runButton.Click += async (_, _) => await RunReportAsync();
             exportButton.Click += (_, _) => ExportCsv();
             excelButton.Click += (_, _) => ExportExcel();
+            printButton.Click += (_, _) => ReportPrinter.Print(
+                FindForm()!, _reportCombo.Text, _grid);
+
+            var searchBox = new TextBox
+            {
+                Width = 180,
+                Height = 34,
+                Font = new Font(AppFont.Name, 11),
+                PlaceholderText = "Search in report...",
+                Margin = new Padding(12, 0, 0, 0)
+            };
+
+            // Live filter: print and export use what stays visible.
+            searchBox.TextChanged += (_, _) =>
+            {
+                string term = searchBox.Text.Trim();
+
+                // The current row cannot be hidden; release it first.
+                _grid.CurrentCell = null;
+
+                foreach (DataGridViewRow row in _grid.Rows)
+                {
+                    if (row.IsNewRow)
+                        continue;
+
+                    bool match = term.Length == 0;
+                    foreach (DataGridViewCell cell in row.Cells)
+                    {
+                        if ((cell.Value?.ToString() ?? string.Empty)
+                            .Contains(
+                                term,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            match = true;
+                            break;
+                        }
+                    }
+
+                    row.Visible = match;
+                }
+            };
 
             toolbar.Controls.AddRange(new Control[]
             {
                 _reportCombo,
+                searchBox,
                 new Label
                 {
                     Text = "From",
                     AutoSize = true,
-                    Font = new Font("Segoe UI", 10),
+                    Font = new Font(AppFont.Name, 10),
                     Margin = new Padding(12, 8, 4, 0)
                 },
                 _fromPicker,
@@ -122,13 +183,14 @@ namespace UI.Views
                 {
                     Text = "To",
                     AutoSize = true,
-                    Font = new Font("Segoe UI", 10),
+                    Font = new Font(AppFont.Name, 10),
                     Margin = new Padding(12, 8, 4, 0)
                 },
                 _toPicker,
                 runButton,
                 exportButton,
-                excelButton
+                excelButton,
+                printButton
             });
 
             _chartPanel = new Panel
@@ -151,13 +213,13 @@ namespace UI.Views
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                Font = new Font("Segoe UI", 10)
+                Font = new Font(AppFont.Name, 10)
             };
 
             _statusLabel = new Label
             {
                 Text = "Pick a report and run it.",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -183,7 +245,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -240,7 +302,245 @@ namespace UI.Views
                                 e.Name,
                                 e.TypeName,
                                 e.HolderName,
-                                e.AssignedAt
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 5:
+                        var personAssets = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        _chartData = personAssets
+                            .Where(e => e.HolderPersonID != null)
+                            .GroupBy(e => e.HolderName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Person Assets",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = personAssets
+                            .Where(e => e.HolderPersonID != null)
+                            .OrderBy(e => e.HolderName)
+                            .Select(e => new
+                            {
+                                Holder = e.HolderName,
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 6:
+                        var equipmentHistory = await _reportService
+                            .GetHistoryAsync(
+                                _fromPicker.Value, _toPicker.Value);
+
+                        _chartData = equipmentHistory
+                            .GroupBy(t => t.EquipmentName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Equipment History",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = equipmentHistory
+                            .OrderBy(t => t.EquipmentName)
+                            .ThenBy(t => t.DateCreate)
+                            .Select(t => new
+                            {
+                                Equipment = t.EquipmentName,
+                                Person = t.PersonName,
+                                Mode = LanguageService.T(t.ModeName),
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate),
+                                t.Description
+                            })
+                            .ToList();
+                        break;
+
+                    case 7:
+                        var inventory = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        _chartData = inventory
+                            .GroupBy(e => e.StatusName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Full Inventory",
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = inventory
+                            .OrderBy(e => e.EquipmentAssetNumber)
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                Holder = e.HolderName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 8:
+                    case 9:
+                    case 13:
+                    case 14:
+                    case 15:
+                    case 16:
+                    case 17:
+                    case 18:
+                        var filteredAssets = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        var selected = _reportCombo.SelectedIndex switch
+                        {
+                            8 => filteredAssets.Where(e =>
+                                e.HolderPersonID == null),
+                            9 => filteredAssets.Where(e =>
+                                e.HolderPersonID == null),
+                            13 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("آسیب") ||
+                                e.StatusName.Contains("خراب")),
+                            14 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("تعمیر")),
+                            15 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("رده خارج")),
+                            16 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("گم") ||
+                                e.StatusName.Contains("مفقود")),
+                            17 => filteredAssets.Where(e =>
+                                e.StatusName.Contains("امحا شده")),
+                            _ => filteredAssets.Where(e =>
+                                e.StatusName.Contains("انتظار امحا"))
+                        };
+
+                        var selectedList = selected.ToList();
+
+                        _chartData = selectedList
+                            .GroupBy(e => e.StatusName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = _reportCombo.Text,
+                                Count = g.Count()
+                            })
+                            .ToList();
+
+                        _grid.DataSource = selectedList
+                            .OrderBy(e => e.EquipmentAssetNumber)
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                Holder = e.HolderName,
+                                AssignedAt = e.AssignedAt == null
+                                    ? string.Empty
+                                    : LanguageService.FormatDate(
+                                        e.AssignedAt.Value)
+                            })
+                            .ToList();
+                        break;
+
+                    case 10:
+                    case 11:
+                    case 12:
+                        var ranged = await _reportService.GetHistoryAsync(
+                            _fromPicker.Value, _toPicker.Value);
+
+                        string modeName = _reportCombo.SelectedIndex switch
+                        {
+                            10 => "Assign",
+                            11 => "Return",
+                            _ => "Transfer"
+                        };
+
+                        var rangedList = ranged
+                            .Where(t => t.ModeName == modeName ||
+                                        t.ModeName.Contains(modeName))
+                            .ToList();
+
+                        _chartData = rangedList
+                            .GroupBy(t => t.PersonName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = _reportCombo.Text,
+                                Count = g.Count()
+                            })
+                            .OrderByDescending(r => r.Count)
+                            .ToList();
+
+                        _grid.DataSource = rangedList
+                            .OrderBy(t => t.DateCreate)
+                            .Select(t => new
+                            {
+                                Equipment = t.EquipmentName,
+                                Person = t.PersonName,
+                                Mode = LanguageService.T(t.ModeName),
+                                Date = LanguageService.FormatDate(
+                                    t.DateCreate),
+                                t.Description
+                            })
+                            .ToList();
+                        break;
+
+                    case 19:
+                        var incomplete = await _equipmentService
+                            .GetEquipmentListAsync();
+
+                        var incompleteList = incomplete
+                            .Where(e =>
+                                string.IsNullOrWhiteSpace(e.Description) ||
+                                string.IsNullOrWhiteSpace(e.TypeName) ||
+                                string.IsNullOrWhiteSpace(e.StatusName))
+                            .ToList();
+
+                        _chartData = incompleteList
+                            .GroupBy(e => e.TypeName)
+                            .Select(g => new ReportRowDto
+                            {
+                                Name = g.Key,
+                                Detail = "Incomplete Info",
+                                Count = g.Count()
+                            })
+                            .ToList();
+
+                        _grid.DataSource = incompleteList
+                            .Select(e => new
+                            {
+                                e.EquipmentAssetNumber,
+                                Equipment = e.Name,
+                                Type = e.TypeName,
+                                Status = e.StatusName,
+                                e.Description
                             })
                             .ToList();
                         break;
@@ -264,7 +564,7 @@ namespace UI.Views
                         _grid.DataSource = history
                             .Select(t => new
                             {
-                                t.ModeName,
+                                ModeName = LanguageService.T(t.ModeName),
                                 t.EquipmentName,
                                 t.PersonName,
                                 t.Description,
@@ -278,6 +578,24 @@ namespace UI.Views
                 // Detail is a fixed app text, not database data.
                 foreach (var row in _chartData)
                     row.Detail = LanguageService.T(row.Detail);
+
+                // Row number first, always.
+                if (!_grid.Columns.Contains("Row"))
+                {
+                    _grid.Columns.Insert(0,
+                        new DataGridViewTextBoxColumn
+                        {
+                            Name = "Row",
+                            HeaderText = "Row",
+                            Width = 55,
+                            ReadOnly = true
+                        });
+                }
+
+                int rowNumber = 1;
+
+                foreach (DataGridViewRow gridRow in _grid.Rows)
+                    gridRow.Cells["Row"].Value = rowNumber++;
 
                 LanguageService.Apply(this);
                 _chartPanel.Invalidate();
@@ -299,10 +617,10 @@ namespace UI.Views
                 graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
                 using var titleFont =
-                    new Font("Segoe UI", 11F, FontStyle.Bold);
-                using var labelFont = new Font("Segoe UI", 9F);
+                    new Font(AppFont.Name, 11F, FontStyle.Bold);
+                using var labelFont = new Font(AppFont.Name, 9F);
                 using var valueFont =
-                    new Font("Segoe UI", 9F, FontStyle.Bold);
+                    new Font(AppFont.Name, 9F, FontStyle.Bold);
                 using var inkBrush =
                     new SolidBrush(Color.FromArgb(45, 55, 72));
                 using var mutedBrush =
@@ -461,18 +779,29 @@ namespace UI.Views
 
                 var builder = new StringBuilder();
 
+                var columns = _grid.Columns
+                    .Cast<DataGridViewColumn>()
+                    .Where(c => c.Visible)
+                    .OrderBy(c => c.DisplayIndex)
+                    .ToList();
+
                 builder.AppendLine(string.Join(",",
-                    _grid.Columns
-                        .Cast<DataGridViewColumn>()
-                        .Select(c => Escape(c.HeaderText))));
+                    columns.Select(c => Escape(c.HeaderText))));
+
+                int rowNumber = 1;
 
                 foreach (DataGridViewRow row in _grid.Rows)
                 {
+                    if (!row.Visible)
+                        continue;
+
                     builder.AppendLine(string.Join(",",
-                        row.Cells
-                            .Cast<DataGridViewCell>()
-                            .Select(c => Escape(
-                                c.Value?.ToString() ?? string.Empty))));
+                        columns.Select(c => Escape(
+                            c.Name == "Row"
+                                ? (rowNumber++).ToString()
+                                : row.Cells[c.Index]
+                                      .FormattedValue?.ToString()
+                                  ?? string.Empty))));
                 }
 
                 // UTF-8 BOM so Excel opens Persian text correctly.

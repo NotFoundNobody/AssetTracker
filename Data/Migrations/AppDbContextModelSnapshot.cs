@@ -17,6 +17,56 @@ namespace Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.9");
 
+
+            modelBuilder.Entity("Core.Entities.AssetConditionHistory", b =>
+                {
+                    b.Property<Guid>("AssetConditionHistoryID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateCreate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DateModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("EquipmentID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("PersonID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("TransactionID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AssetConditionHistoryID");
+
+                    b.HasIndex("EquipmentID");
+
+                    b.HasIndex("PersonID");
+
+                    b.HasIndex("TransactionID");
+
+                    b.ToTable("AssetConditionHistories");
+                });
+
             modelBuilder.Entity("Core.Entities.Equipment", b =>
                 {
                     b.Property<Guid>("EquipmentID")
@@ -478,7 +528,33 @@ namespace Data.Migrations
                 {
                     b.Navigation("UserRoles");
                 });
-#pragma warning restore 612, 618
+
+            modelBuilder.Entity("Core.Entities.AssetConditionHistory", b =>
+                {
+                    b.HasOne("Core.Entities.Equipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Core.Entities.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Core.Entities.Transaction", "Transaction")
+                        .WithMany()
+                        .HasForeignKey("TransactionID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Equipment");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Transaction");
+                });
+
+            #pragma warning restore 612, 618
         }
     }
 }

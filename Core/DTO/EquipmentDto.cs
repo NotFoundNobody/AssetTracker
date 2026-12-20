@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Core.DTO
 {
@@ -19,6 +19,7 @@ namespace Core.DTO
         public Guid? HolderPersonID { get; set; }
         public string HolderName { get; set; } = string.Empty;
         public DateTime? AssignedAt { get; set; }
+        public string Condition { get; set; } = string.Empty;
     }
 
     public class LookupDto

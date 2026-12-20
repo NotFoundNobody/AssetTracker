@@ -28,6 +28,9 @@ namespace UI.Views
         private readonly Button _deleteButton;
         private readonly Button _refreshButton;
         private readonly Button _assetsButton;
+        private Button? _handoverButton;
+        private Button? _batchReturnButton;
+        private int _selectionCheck;
 
         private List<PersonDto> _person = new();
 
@@ -53,7 +56,7 @@ namespace UI.Views
             var titleLabel = new Label
             {
                 Text = "Person Management",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = _textColor,
                 AutoSize = true,
                 Location = new Point(0, 0)
@@ -62,7 +65,7 @@ namespace UI.Views
             var descriptionLabel = new Label
             {
                 Text = "Manage and maintain your person records.",
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 ForeColor = Color.Gray,
                 AutoSize = true,
                 Location = new Point(3, 43)
@@ -71,7 +74,7 @@ namespace UI.Views
             _countLabel = new Label
             {
                 Text = "Total person: 0",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 10, FontStyle.Bold),
                 ForeColor = _primaryColor,
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
@@ -96,7 +99,7 @@ namespace UI.Views
 
             _searchBox = new TextBox
             {
-                Font = new Font("Segoe UI", 11),
+                Font = new Font(AppFont.Name, 11),
                 BorderStyle = BorderStyle.FixedSingle,
                 Location = new Point(0, 8),
                 Height = 32,
@@ -115,9 +118,9 @@ namespace UI.Views
             var actionPanel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 48,
+                Height = 96,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
+                WrapContents = true,
                 Padding = new Padding(0, 4, 0, 4)
             };
 
@@ -146,6 +149,22 @@ namespace UI.Views
                 "Assets", Color.FromArgb(28, 165, 136));
             actionPanel.Controls.Add(_assetsButton);
 
+            var handoverButton = CreateButton(
+                "Handover Form", Color.FromArgb(37, 78, 160));
+            handoverButton.Width = 150;
+            handoverButton.Click += async (_, _) =>
+                await PrintHandoverAsync();
+            _handoverButton = handoverButton;
+            actionPanel.Controls.Add(handoverButton);
+
+            var batchReturnButton = CreateButton(
+                "Batch Return", Color.FromArgb(242, 169, 70));
+            batchReturnButton.Width = 150;
+            batchReturnButton.Click += async (_, _) =>
+                await BatchReturnAsync();
+            _batchReturnButton = batchReturnButton;
+            actionPanel.Controls.Add(batchReturnButton);
+
             _grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -160,7 +179,7 @@ namespace UI.Views
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 EnableHeadersVisualStyles = false,
-                Font = new Font("Segoe UI", 10),
+                Font = new Font(AppFont.Name, 10),
                 GridColor = Color.FromArgb(230, 234, 240)
             };
 
@@ -170,7 +189,7 @@ namespace UI.Views
             _grid.ColumnHeadersDefaultCellStyle.ForeColor = _textColor;
 
             _grid.ColumnHeadersDefaultCellStyle.Font =
-                new Font("Segoe UI", 10, FontStyle.Bold);
+                new Font(AppFont.Name, 10, FontStyle.Bold);
 
             _grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8);
             _grid.ColumnHeadersHeight = 44;
@@ -221,7 +240,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Height = 28,
                 Dock = DockStyle.Bottom,
@@ -320,6 +339,213 @@ namespace UI.Views
             }
         }
 
+        private async Task PrintHandoverAsync()
+        {
+            try
+            {
+                var person = GetSelectedPerson();
+
+                if (person == null)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "Please select a person first.");
+                    return;
+                }
+
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+
+                var held = equipment
+                    .Where(e => e.HolderPersonID == person.PersonID)
+                    .OrderBy(e => e.EquipmentAssetNumber)
+                    .ToList();
+
+                HandoverPrinter.Print(FindForm(), person, held);
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Handover form");
+                _statusLabel.Text = LanguageService.T(
+                    "Could not print the handover form.");
+            }
+        }
+
+
+        // Return many assets of one person in one go.
+        private async Task BatchReturnAsync()
+        {
+            try
+            {
+                var person = GetSelectedPerson();
+
+                if (person == null)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "Please select a person first.");
+                    return;
+                }
+
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+                var transactionService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.ITransactionService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+                var held = equipment
+                    .Where(e => e.HolderPersonID == person.PersonID)
+                    .OrderBy(e => e.EquipmentAssetNumber)
+                    .ToList();
+
+                if (held.Count == 0)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "This person holds no assets.");
+                    return;
+                }
+
+                using var form = new Form
+                {
+                    Text = LanguageService.T("Batch Return"),
+                    Width = 760,
+                    Height = 560,
+                    StartPosition = FormStartPosition.CenterParent,
+                    BackColor = _backgroundColor,
+                    Font = new Font(AppFont.Name, 10)
+                };
+
+                var grid = new DataGridView
+                {
+                    Dock = DockStyle.Fill,
+                    AllowUserToAddRows = false,
+                    RowHeadersVisible = false,
+                    AutoSizeColumnsMode =
+                        DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White
+                };
+                grid.Columns.Add(new DataGridViewCheckBoxColumn
+                {
+                    Name = "Pick", HeaderText = LanguageService.T("Return"), Width = 60
+                });
+                grid.Columns.Add("Code", LanguageService.T("Asset Code"));
+                grid.Columns.Add("Name", LanguageService.T("Asset"));
+                grid.Columns.Add("Type", LanguageService.T("Type"));
+                var conditionColumn = new DataGridViewComboBoxColumn
+                {
+                    Name = "Condition", HeaderText = LanguageService.T("Condition")
+                };
+                conditionColumn.Items.AddRange(
+                    LanguageService.T("Healthy"),
+                    LanguageService.T("Damaged"),
+                    LanguageService.T("Needs Repair"),
+                    LanguageService.T("Worn"),
+                    LanguageService.T("Incomplete"));
+                grid.Columns.Add(conditionColumn);
+
+                foreach (var asset in held)
+                    grid.Rows.Add(true,
+                        asset.EquipmentAssetNumber,
+                        asset.Name, asset.TypeName,
+                        LanguageService.T("Healthy"));
+
+                var noteBox = new TextBox
+                {
+                    Dock = DockStyle.Bottom, Height = 36,
+                    PlaceholderText = LanguageService.T("Note (optional)")
+                };
+
+                var buttons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Bottom, Height = 52,
+                    FlowDirection = FlowDirection.RightToLeft
+                };
+                var printButton = CreateButton(
+                    "Print Return Form",
+                    Color.FromArgb(37, 78, 160));
+                var returnButton = CreateButton(
+                    "Return Selected",
+                    Color.FromArgb(242, 169, 70));
+                buttons.Controls.Add(returnButton);
+                buttons.Controls.Add(printButton);
+
+                List<EquipmentDto> Picked()
+                {
+                    var list = new List<EquipmentDto>();
+                    for (int i = 0; i < held.Count; i++)
+                    {
+                        if (grid.Rows[i].Cells["Pick"].Value
+                                is true)
+                        {
+                            held[i].Condition =
+                                grid.Rows[i].Cells["Condition"]
+                                    .Value?.ToString() ??
+                                LanguageService.T("Healthy");
+                            list.Add(held[i]);
+                        }
+                    }
+                    return list;
+                }
+
+                printButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        HandoverPrinter.Print(
+                            form, person, Picked(), null, null,
+                            null, noteBox.Text, returnOnly: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print batch return");
+                    }
+                };
+
+                returnButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        returnButton.Enabled = false;
+                        int done = 0;
+
+                        foreach (var asset in Picked())
+                        {
+                            string note = noteBox.Text + " | " +
+                                LanguageService.T("Condition") +
+                                ": " + asset.Condition;
+
+                            var result = await transactionService
+                                .ReturnAsync(asset.EquipmentID, note);
+
+                            if (result.Success)
+                                done++;
+                        }
+
+                        _statusLabel.Text = LanguageService.T(
+                            $"Returned {done} assets.");
+                        form.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Batch return");
+                        returnButton.Enabled = true;
+                    }
+                };
+
+                form.Controls.Add(grid);
+                form.Controls.Add(noteBox);
+                form.Controls.Add(buttons);
+                LanguageService.Apply(form);
+                form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Batch return");
+            }
+        }
+
         private Button CreateButton(string text, Color color)
         {
             return new Button
@@ -331,7 +557,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -536,6 +762,47 @@ namespace UI.Views
 
             _editButton.Enabled = hasSelection;
             _deleteButton.Enabled = hasSelection;
+
+            if (_handoverButton != null)
+                _handoverButton.Enabled = false;
+            if (_batchReturnButton != null)
+                _batchReturnButton.Enabled = false;
+
+            var person = GetSelectedPerson();
+            if (person == null)
+                return;
+
+            int check = ++_selectionCheck;
+            _ = EnableWhenHoldingAsync(person.PersonID ?? Guid.Empty, check);
+        }
+
+        // Handover and batch return need held assets.
+        private async Task EnableWhenHoldingAsync(
+            Guid personId, int check)
+        {
+            try
+            {
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+
+                if (check != _selectionCheck || IsDisposed)
+                    return;
+
+                bool holding = equipment.Any(
+                    e => e.HolderPersonID == personId);
+
+                if (_handoverButton != null)
+                    _handoverButton.Enabled = holding;
+                if (_batchReturnButton != null)
+                    _batchReturnButton.Enabled = holding;
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Person holding check");
+            }
         }
 
         private void SetBusy(bool isBusy, string status)

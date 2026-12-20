@@ -14,6 +14,7 @@ namespace AssetTracker.Data
         public DbSet<Person> Persons { get; set; }
         public DbSet<Equipment> Equipments { get; set; }
         public DbSet<Transaction> Transactions { get; set; }
+        public DbSet<AssetConditionHistory> AssetConditionHistories { get; set; }
 
         public DbSet<EquipmentType> EquipmentTypes { get; set; }
         public DbSet<EquipmentStatus> EquipmentStatuses { get; set; }
@@ -32,6 +33,7 @@ namespace AssetTracker.Data
             ConfigurePerson(modelBuilder);
             ConfigureEquipment(modelBuilder);
             ConfigureTransaction(modelBuilder);
+            ConfigureConditionHistory(modelBuilder);
 
             ConfigureLookups(modelBuilder);
             ConfigureUser(modelBuilder);
@@ -183,6 +185,33 @@ namespace AssetTracker.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasQueryFilter(t => !t.IsDeleted);
+        }
+
+        private void ConfigureConditionHistory(ModelBuilder modelBuilder)
+        {
+            var entity = modelBuilder.Entity<AssetConditionHistory>();
+
+            entity.HasKey(h => h.AssetConditionHistoryID);
+            entity.Property(h => h.Direction).HasMaxLength(20);
+            entity.Property(h => h.Condition).HasMaxLength(100);
+            entity.Property(h => h.Note).HasMaxLength(2000);
+
+            entity.HasOne(h => h.Equipment)
+                .WithMany()
+                .HasForeignKey(h => h.EquipmentID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(h => h.Person)
+                .WithMany()
+                .HasForeignKey(h => h.PersonID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(h => h.Transaction)
+                .WithMany()
+                .HasForeignKey(h => h.TransactionID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasQueryFilter(h => !h.IsDeleted);
         }
 
         private void ConfigureLookups(ModelBuilder modelBuilder)

@@ -130,16 +130,18 @@ namespace UI.Localization
             return best ?? text;
         }
 
-        // Jalali date in Persian, ISO date otherwise.
+        // Date with 24-hour time; Jalali in Persian.
         public static string FormatDate(DateTime date)
         {
+            string time = date.ToString("HH:mm:ss");
+
             if (Current.Code != "fa")
-                return date.ToString("yyyy-MM-dd");
+                return date.ToString("yyyy-MM-dd") + " " + time;
 
             var calendar = new PersianCalendar();
             return $"{calendar.GetYear(date)}/" +
                    $"{calendar.GetMonth(date):00}/" +
-                   $"{calendar.GetDayOfMonth(date):00}";
+                   $"{calendar.GetDayOfMonth(date):00} {time}";
         }
 
         // The loop itself: every control, grid header, and
@@ -207,8 +209,37 @@ namespace UI.Localization
 
             if (control is DataGridView grid)
             {
+                // Every date cell follows the user language,
+                // always with 24-hour time.
+                if (grid.Tag as string != "date-format")
+                {
+                    grid.Tag = "date-format";
+                    grid.CellFormatting += (_, e) =>
+                    {
+                        if (e.Value is DateTime date)
+                        {
+                            e.Value = FormatDate(date);
+                            e.FormattingApplied = true;
+                        }
+                        else if (e.Value is string text &&
+                                 (text == "Assign" ||
+                                  text == "Assignment" ||
+                                  text == "Return" ||
+                                  text == "Transfer"))
+                        {
+                            e.Value = T(text);
+                            e.FormattingApplied = true;
+                        }
+                    };
+                }
+
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
+                    // Raw IDs never belong on screen.
+                    if (column.Name.EndsWith("ID") &&
+                        column.Name != "EquipmentAssetNumber")
+                        column.Visible = false;
+
                     string original =
                         column.Tag as string ?? column.HeaderText;
                     column.Tag = original;

@@ -36,7 +36,7 @@ namespace UI.Views
             var title = new Label
             {
                 Text = "Users & Roles",
-                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 22, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 52
@@ -45,7 +45,7 @@ namespace UI.Views
             _statusLabel = new Label
             {
                 Text = "Ready",
-                Font = new Font("Segoe UI", 9),
+                Font = new Font(AppFont.Name, 9),
                 ForeColor = Color.Gray,
                 Dock = DockStyle.Bottom,
                 Height = 28
@@ -189,7 +189,7 @@ namespace UI.Views
             return new Label
             {
                 Text = text,
-                Font = new Font("Segoe UI", 13, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 13, FontStyle.Bold),
                 ForeColor = Color.FromArgb(45, 55, 72),
                 Dock = DockStyle.Top,
                 Height = 34
@@ -211,7 +211,7 @@ namespace UI.Views
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 RowHeadersVisible = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                Font = new Font("Segoe UI", 10)
+                Font = new Font(AppFont.Name, 10)
             };
 
             foreach (var column in columns)
@@ -238,7 +238,7 @@ namespace UI.Views
                 FlatStyle = FlatStyle.Flat,
                 BackColor = color,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold),
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
@@ -279,7 +279,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList,
                     DataSource = people
                         .Select(p => new PersonItem(p))
@@ -294,7 +294,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList,
                     DataSource = roles
                 };
@@ -303,7 +303,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList
                 };
                 languageCombo.Items.AddRange(LanguageService.Supported
@@ -408,7 +408,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList
                 };
                 languageCombo.Items.AddRange(LanguageService.Supported
@@ -473,7 +473,7 @@ namespace UI.Views
                     Multiline = true,
                     ReadOnly = true,
                     ScrollBars = ScrollBars.Vertical,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     Text =
                         LanguageService.T($"User: {user.Username}") + Environment.NewLine +
                         LanguageService.T($"Person: {user.PersonName}") + Environment.NewLine +
@@ -575,7 +575,7 @@ namespace UI.Views
                 {
                     Dock = DockStyle.Top,
                     Height = 34,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     DropDownStyle = ComboBoxStyle.DropDownList,
                     DataSource = roles
                 };
@@ -693,7 +693,7 @@ namespace UI.Views
                 var list = new CheckedListBox
                 {
                     Dock = DockStyle.Fill,
-                    Font = new Font("Segoe UI", 11),
+                    Font = new Font(AppFont.Name, 11),
                     CheckOnClick = true
                 };
 
@@ -770,7 +770,7 @@ namespace UI.Views
             {
                 Dock = DockStyle.Top,
                 Height = 32,
-                Font = new Font("Segoe UI", 11)
+                Font = new Font(AppFont.Name, 11)
             };
         }
 
@@ -781,7 +781,7 @@ namespace UI.Views
                 Text = text,
                 Dock = DockStyle.Top,
                 Height = 24,
-                Font = new Font("Segoe UI", 9, FontStyle.Bold)
+                Font = new Font(AppFont.Name, 9, FontStyle.Bold)
             };
         }
 

@@ -59,7 +59,8 @@ namespace Services
                         HolderName = holder == null
                             ? string.Empty
                             : holder.Person.FirstName + " " + holder.Person.LastName,
-                        AssignedAt = holder?.DateCreate
+                        AssignedAt = holder?.DateCreate,
+                        Condition = ParseCondition(holder?.Description)
                     };
                 }).ToList();
             }
@@ -68,6 +69,20 @@ namespace Services
                 logger.LogError(ex, "Failed to load equipment list.");
                 return new List<EquipmentDto>();
             }
+        }
+
+        // Condition is stored at the end of the assign note.
+        private static string ParseCondition(string? description)
+        {
+            if (string.IsNullOrWhiteSpace(description))
+                return string.Empty;
+
+            int marker = description.LastIndexOf(": ",
+                StringComparison.Ordinal);
+
+            return marker < 0
+                ? string.Empty
+                : description.Substring(marker + 2).Trim();
         }
 
         public async Task<List<LookupDto>> GetTypesAsync(
