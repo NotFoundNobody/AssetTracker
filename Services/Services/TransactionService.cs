@@ -74,9 +74,11 @@ namespace Services
                         "Assign mode or Assigned status is missing. Restart the app to seed them.");
                 }
 
+                var assignTransactionId = Guid.CreateVersion7();
+
                 await context.Transactions.AddAsync(new Transaction
                 {
-                    TransactionID = Guid.CreateVersion7(),
+                    TransactionID = assignTransactionId,
                     PersonID = personId,
                     Person = null!,
                     EquipmentID = equipmentId,
@@ -89,6 +91,10 @@ namespace Services
                 }, cancellationToken);
 
                 equipment.EquipmentStatusID = assignedStatus.EquipmentStatusID;
+
+                AddConditionHistory(
+                    equipmentId, personId, assignTransactionId,
+                    "Assign", description);
 
                 await context.SaveChangesAsync(cancellationToken);
 
@@ -151,9 +157,11 @@ namespace Services
                         "Return mode or Available status is missing. Restart the app to seed them.");
                 }
 
+                var returnTransactionId = Guid.CreateVersion7();
+
                 await context.Transactions.AddAsync(new Transaction
                 {
-                    TransactionID = Guid.CreateVersion7(),
+                    TransactionID = returnTransactionId,
                     PersonID = latest.PersonID,
                     Person = null!,
                     EquipmentID = equipmentId,
@@ -167,6 +175,10 @@ namespace Services
 
                 equipment.EquipmentStatusID =
                     availableStatus.EquipmentStatusID;
+
+                AddConditionHistory(
+                    equipmentId, latest.PersonID, returnTransactionId,
+                    "Return", description);
 
                 await context.SaveChangesAsync(cancellationToken);
 
@@ -185,6 +197,39 @@ namespace Services
                 return ServiceResult.Fail(
                     "Could not return the equipment. Check the log for details.");
             }
+        }
+
+        // Condition history row for later reporting and export.
+        private void AddConditionHistory(
+            Guid equipmentId,
+            Guid? personId,
+            Guid transactionId,
+            string direction,
+            string? description)
+        {
+            string condition = string.Empty;
+
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                int marker = description.LastIndexOf(": ",
+                    StringComparison.Ordinal);
+
+                if (marker >= 0)
+                    condition = description
+                        .Substring(marker + 2).Trim();
+            }
+
+            context.AssetConditionHistories.Add(
+                new AssetConditionHistory
+                {
+                    EquipmentID = equipmentId,
+                    Equipment = null!,
+                    PersonID = personId,
+                    TransactionID = transactionId,
+                    Direction = direction,
+                    Condition = condition,
+                    Note = description?.Trim()
+                });
         }
 
         public async Task<List<TransactionDto>> GetEquipmentHistoryAsync(
