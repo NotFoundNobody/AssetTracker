@@ -26,6 +26,8 @@ namespace UI.Localization
             ["Incomplete"] = "ناقص",
             ["Print Handover Form"] = "چاپ فرم تعهدنامه تحویل",
             ["Print Return Form"] = "چاپ فرم برگشت",
+            ["Asset Code"] = "کد اموال",
+            ["Asset"] = "نام مال",
             ["Batch Return"] = "برگشت دسته‌ای",
             ["Return Selected"] = "برگشت انتخاب‌شده‌ها",
             ["This person holds no assets."] = "این شخص مالی در اختیار ندارد.",
