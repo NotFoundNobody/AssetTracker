@@ -153,6 +153,13 @@ namespace UI.Views
                 await PrintHandoverAsync();
             actionPanel.Controls.Add(handoverButton);
 
+            var batchReturnButton = CreateButton(
+                "Batch Return", Color.FromArgb(242, 169, 70));
+            batchReturnButton.Width = 150;
+            batchReturnButton.Click += async (_, _) =>
+                await BatchReturnAsync();
+            actionPanel.Controls.Add(batchReturnButton);
+
             _grid = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -358,6 +365,174 @@ namespace UI.Views
                 Program.LogException(ex, "Handover form");
                 _statusLabel.Text = LanguageService.T(
                     "Could not print the handover form.");
+            }
+        }
+
+
+        // Return many assets of one person in one go.
+        private async Task BatchReturnAsync()
+        {
+            try
+            {
+                var person = GetSelectedPerson();
+
+                if (person == null)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "Please select a person first.");
+                    return;
+                }
+
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+                var transactionService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.ITransactionService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+                var held = equipment
+                    .Where(e => e.HolderPersonID == person.PersonID)
+                    .OrderBy(e => e.EquipmentAssetNumber)
+                    .ToList();
+
+                if (held.Count == 0)
+                {
+                    _statusLabel.Text = LanguageService.T(
+                        "This person holds no assets.");
+                    return;
+                }
+
+                using var form = new Form
+                {
+                    Text = LanguageService.T("Batch Return"),
+                    Width = 760,
+                    Height = 560,
+                    StartPosition = FormStartPosition.CenterParent,
+                    BackColor = _backgroundColor,
+                    Font = new Font(AppFont.Name, 10)
+                };
+
+                var grid = new DataGridView
+                {
+                    Dock = DockStyle.Fill,
+                    AllowUserToAddRows = false,
+                    RowHeadersVisible = false,
+                    AutoSizeColumnsMode =
+                        DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White
+                };
+                grid.Columns.Add(new DataGridViewCheckBoxColumn
+                {
+                    Name = "Pick", HeaderText = "Return", Width = 60
+                });
+                grid.Columns.Add("Code", "Asset Code");
+                grid.Columns.Add("Name", "Asset");
+                grid.Columns.Add("Type", "Type");
+                var conditionColumn = new DataGridViewComboBoxColumn
+                {
+                    Name = "Condition", HeaderText = "Condition"
+                };
+                conditionColumn.Items.AddRange(
+                    "Healthy", "Damaged", "Needs Repair",
+                    "Worn", "Incomplete");
+                grid.Columns.Add(conditionColumn);
+
+                foreach (var asset in held)
+                    grid.Rows.Add(true,
+                        asset.EquipmentAssetNumber,
+                        asset.Name, asset.TypeName, "Healthy");
+
+                var noteBox = new TextBox
+                {
+                    Dock = DockStyle.Bottom, Height = 36,
+                    PlaceholderText = "Note (optional)"
+                };
+
+                var buttons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Bottom, Height = 52,
+                    FlowDirection = FlowDirection.RightToLeft
+                };
+                var printButton = CreateButton(
+                    "Print Return Form",
+                    Color.FromArgb(37, 78, 160));
+                var returnButton = CreateButton(
+                    "Return Selected",
+                    Color.FromArgb(242, 169, 70));
+                buttons.Controls.Add(returnButton);
+                buttons.Controls.Add(printButton);
+
+                List<EquipmentDto> Picked()
+                {
+                    var list = new List<EquipmentDto>();
+                    for (int i = 0; i < held.Count; i++)
+                    {
+                        if (grid.Rows[i].Cells["Pick"].Value
+                                is true)
+                        {
+                            held[i].Condition = LanguageService.T(
+                                grid.Rows[i].Cells["Condition"]
+                                    .Value?.ToString() ?? "Healthy");
+                            list.Add(held[i]);
+                        }
+                    }
+                    return list;
+                }
+
+                printButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        HandoverPrinter.Print(
+                            form, person, Picked(), null, null,
+                            null, noteBox.Text, returnOnly: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print batch return");
+                    }
+                };
+
+                returnButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        returnButton.Enabled = false;
+                        int done = 0;
+
+                        foreach (var asset in Picked())
+                        {
+                            string note = noteBox.Text + " | " +
+                                LanguageService.T("Condition") +
+                                ": " + asset.Condition;
+
+                            var result = await transactionService
+                                .ReturnAsync(asset.EquipmentID, note);
+
+                            if (result.Success)
+                                done++;
+                        }
+
+                        _statusLabel.Text = LanguageService.T(
+                            $"Returned {done} assets.");
+                        form.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Batch return");
+                        returnButton.Enabled = true;
+                    }
+                };
+
+                form.Controls.Add(grid);
+                form.Controls.Add(noteBox);
+                form.Controls.Add(buttons);
+                LanguageService.Apply(form);
+                form.ShowDialog(FindForm());
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Batch return");
             }
         }
 
