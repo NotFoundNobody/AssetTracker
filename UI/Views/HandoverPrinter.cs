@@ -271,8 +271,8 @@ namespace UI.Views
                     y += 14;
 
                     string returnText = fa
-                        ? $"اینجانب {person.FirstName} {person.LastName} اموال جدول فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت سلامت «{returnCondition ?? "............"}» به سازمان برگشت دادم."
-                        : $"I, {person.FirstName} {person.LastName}, returned the assets above on {LanguageService.FormatDate(DateTime.Now)} in condition \"{returnCondition ?? "............"}\".";
+                        ? $"اینجانب {person.FirstName} {person.LastName} اموال جدول فوق را در تاریخ {LanguageService.FormatDate(DateTime.Now)} با وضعیت‌های سلامت فوق به سازمان برگشت دادم."
+                        : $"I, {person.FirstName} {person.LastName}, returned the assets above on {LanguageService.FormatDate(DateTime.Now)} in the conditions listed above.";
 
                     var returnSize = g.MeasureString(
                         returnText, bodyFont, area.Width, side);
