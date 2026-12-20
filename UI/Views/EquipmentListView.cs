@@ -608,24 +608,109 @@ namespace UI.Views
                     return;
                 }
 
-                var answer = LocalizedMessageBox.Show(
-                    $"Return {equipment.Name} from {equipment.HolderName}?",
-                    "Confirm Return",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
+                using var form = CreateDialog(
+                    $"Return {equipment.Name}", 520, 430);
 
-                if (answer != DialogResult.Yes)
-                    return;
+                var conditionCombo = new ComboBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 34,
+                    Font = new Font(AppFont.Name, 11),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                conditionCombo.Items.AddRange(new object[]
+                {
+                    "Healthy", "Damaged", "Needs Repair",
+                    "Worn", "Incomplete"
+                });
+                conditionCombo.SelectedIndex = 0;
 
-                var result = await _transactionService
-                    .ReturnAsync(equipment.EquipmentID, null);
+                var descriptionBox = new TextBox
+                {
+                    Dock = DockStyle.Top,
+                    Height = 70,
+                    Multiline = true,
+                    Font = new Font(AppFont.Name, 11),
+                    PlaceholderText = "Note (optional)"
+                };
 
-                ShowResult(result, "Asset returned.");
+                var returnButton = CreateButton(
+                    "Return", Color.FromArgb(242, 169, 70));
+                returnButton.Dock = DockStyle.Bottom;
+                returnButton.Height = 40;
+
+                var panel = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    Padding = new Padding(24),
+                    BackColor = _backgroundColor
+                };
+
+                panel.Controls.Add(returnButton);
+                panel.Controls.Add(descriptionBox);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Note",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(conditionCombo);
+                panel.Controls.Add(new Label
+                {
+                    Text = "Condition",
+                    Dock = DockStyle.Top,
+                    Height = 24,
+                    Font = new Font(AppFont.Name, 9, FontStyle.Bold)
+                });
+                panel.Controls.Add(new Label
+                {
+                    Text = $"Return from {equipment.HolderName}",
+                    Dock = DockStyle.Top,
+                    Height = 28,
+                    Font = new Font(AppFont.Name, 10, FontStyle.Bold)
+                });
+
+                form.Controls.Add(panel);
+
+                returnButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        returnButton.Enabled = false;
+
+                        string note = descriptionBox.Text +
+                            " | " + LanguageService.T("Condition") +
+                            ": " + LanguageService.T(
+                                conditionCombo.Text);
+
+                        var result = await _transactionService
+                            .ReturnAsync(equipment.EquipmentID, note);
+
+                        if (!result.Success)
+                        {
+                            ShowError(result.Error ?? "Return failed.");
+                            returnButton.Enabled = true;
+                            return;
+                        }
+
+                        form.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Return asset");
+                        ShowError("Could not return the asset.");
+                        returnButton.Enabled = true;
+                    }
+                };
+
+                LanguageService.Apply(form);
+                form.ShowDialog(FindForm());
                 await LoadDataAsync();
             }
             catch (Exception ex)
             {
-                Program.LogException(ex, "Return asset");
+                Program.LogException(ex, "Return asset dialog");
                 ShowError("Could not return the asset.");
             }
         }
