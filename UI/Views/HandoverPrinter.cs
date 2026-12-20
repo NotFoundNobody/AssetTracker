@@ -48,12 +48,12 @@ namespace UI.Views
                     using var bodyFont = new Font(AppFont.Name, 10F);
                     using var smallFont = new Font(AppFont.Name, 9F);
                     using var ink = new SolidBrush(
-                        Color.FromArgb(35, 45, 65));
+                        Color.Black);
                     using var band = new SolidBrush(
-                        Color.FromArgb(37, 78, 160));
+                        Color.Black);
                     using var white = new SolidBrush(Color.White);
                     using var linePen = new Pen(
-                        Color.FromArgb(170, 180, 200));
+                        Color.Black);
 
                     var center = new StringFormat
                     {
