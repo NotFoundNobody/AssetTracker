@@ -29,7 +29,7 @@ namespace UI.Forms
         {
             InitializeComponent();
 
-            Text = "AssetTracker - Sign In";
+            Text = "AssetTracker " + AppVersion.Display + " - Sign In";
             ClientSize = new Size(980, 620);
             MinimumSize = new Size(860, 560);
             StartPosition = FormStartPosition.CenterScreen;
@@ -268,7 +268,7 @@ namespace UI.Forms
 
             var footer = new Label
             {
-                Text = "AssetTracker 1.0",
+                Text = "AssetTracker " + AppVersion.Display,
                 Location = new Point(42, 426),
                 Size = new Size(336, 20),
                 Font = new Font(AppFont.Name, 8.5F),
