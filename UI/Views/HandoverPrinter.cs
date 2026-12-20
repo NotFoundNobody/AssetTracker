@@ -259,7 +259,7 @@ namespace UI.Views
                     // Return prints alone, lower on the sheet,
                     // so it can go on the handover sheet itself.
                     if (returnOnly)
-                        y = area.Top;
+                        y += 26;
                     else
                         return;
                     using var cutPen = new Pen(Color.Black)
