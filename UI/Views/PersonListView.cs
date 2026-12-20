@@ -773,7 +773,7 @@ namespace UI.Views
                 return;
 
             int check = ++_selectionCheck;
-            _ = EnableWhenHoldingAsync(person.PersonID, check);
+            _ = EnableWhenHoldingAsync(person.PersonID ?? Guid.Empty, check);
         }
 
         // Handover and batch return need held assets.
