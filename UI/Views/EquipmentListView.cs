@@ -634,6 +634,35 @@ namespace UI.Views
                     PlaceholderText = "Note (optional)"
                 };
 
+                var printReturnButton = CreateButton(
+                    "Print Return Form",
+                    Color.FromArgb(70, 110, 190));
+                printReturnButton.Dock = DockStyle.Bottom;
+                printReturnButton.Height = 40;
+                printReturnButton.Click += (_, _) =>
+                {
+                    try
+                    {
+                        var holder = new PersonDto
+                        {
+                            FirstName = equipment.HolderName ?? string.Empty,
+                            LastName = string.Empty
+                        };
+
+                        HandoverPrinter.Print(
+                            form, holder,
+                            new List<EquipmentDto> { equipment },
+                            null,
+                            LanguageService.T(conditionCombo.Text),
+                            LanguageService.T(conditionCombo.Text),
+                            descriptionBox.Text);
+                    }
+                    catch (Exception ex)
+                    {
+                        Program.LogException(ex, "Print return form");
+                    }
+                };
+
                 var returnButton = CreateButton(
                     "Return", Color.FromArgb(242, 169, 70));
                 returnButton.Dock = DockStyle.Bottom;
@@ -647,6 +676,7 @@ namespace UI.Views
                 };
 
                 panel.Controls.Add(returnButton);
+                panel.Controls.Add(printReturnButton);
                 panel.Controls.Add(descriptionBox);
                 panel.Controls.Add(new Label
                 {
