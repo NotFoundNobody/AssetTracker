@@ -18,7 +18,8 @@ namespace UI.Views
             string? note = null,
             string? condition = null,
             string? returnCondition = null,
-            string? returnNote = null)
+            string? returnNote = null,
+            bool returnOnly = false)
         {
             try
             {
@@ -74,7 +75,7 @@ namespace UI.Views
                             : 0
                     };
 
-                    if (page == 1)
+                    if (page == 1 && !returnOnly)
                     {
                         g.FillRectangle(band, area.Left, y,
                             area.Width, 46);
@@ -135,10 +136,11 @@ namespace UI.Views
                     float scale = area.Width / 660F;
 
                     float x = area.Left;
+                    if (!returnOnly)
                     g.FillRectangle(band, area.Left, y,
                         area.Width, 28);
 
-                    for (int i = 0; i < headers.Length; i++)
+                    for (int i = 0; !returnOnly && i < headers.Length; i++)
                     {
                         int col = fa ? headers.Length - 1 - i : i;
                         float w = widths[col] * scale;
@@ -147,9 +149,9 @@ namespace UI.Views
                         x += w;
                     }
 
-                    y += 28;
+                    if (!returnOnly) y += 28;
 
-                    while (nextRow < assets.Count)
+                    while (!returnOnly && nextRow < assets.Count)
                     {
                         if (y + 30 > area.Bottom - 150)
                             break;
@@ -194,14 +196,14 @@ namespace UI.Views
                         return;
                     }
 
-                    y += 26;
+                    if (!returnOnly) y += 26;
                     float boxW = (area.Width - 30) / 2F;
 
                     string[] signTitles = fa
                         ? new[] { "تحویل‌گیرنده", "تحویل‌دهنده" }
                         : new[] { "Receiver", "Deliverer" };
 
-                    for (int i = 0; i < 2; i++)
+                    for (int i = 0; !returnOnly && i < 2; i++)
                     {
                         float boxX = fa
                             ? area.Right - boxW - i * (boxW + 30)
@@ -231,8 +233,12 @@ namespace UI.Views
                                 boxW - 20, 20), side);
                     }
 
-                    // Return section continues on the same sheet.
-                    y += 160;
+                    // Return prints alone, lower on the sheet,
+                    // so it can go on the handover sheet itself.
+                    if (returnOnly)
+                        y = area.Top + area.Height * 0.52F;
+                    else
+                        return;
                     using var cutPen = new Pen(Color.Black)
                     {
                         DashStyle =
