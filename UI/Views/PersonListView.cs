@@ -28,6 +28,9 @@ namespace UI.Views
         private readonly Button _deleteButton;
         private readonly Button _refreshButton;
         private readonly Button _assetsButton;
+        private Button? _handoverButton;
+        private Button? _batchReturnButton;
+        private int _selectionCheck;
 
         private List<PersonDto> _person = new();
 
@@ -151,6 +154,7 @@ namespace UI.Views
             handoverButton.Width = 150;
             handoverButton.Click += async (_, _) =>
                 await PrintHandoverAsync();
+            _handoverButton = handoverButton;
             actionPanel.Controls.Add(handoverButton);
 
             var batchReturnButton = CreateButton(
@@ -158,6 +162,7 @@ namespace UI.Views
             batchReturnButton.Width = 150;
             batchReturnButton.Click += async (_, _) =>
                 await BatchReturnAsync();
+            _batchReturnButton = batchReturnButton;
             actionPanel.Controls.Add(batchReturnButton);
 
             _grid = new DataGridView
@@ -752,6 +757,47 @@ namespace UI.Views
 
             _editButton.Enabled = hasSelection;
             _deleteButton.Enabled = hasSelection;
+
+            if (_handoverButton != null)
+                _handoverButton.Enabled = false;
+            if (_batchReturnButton != null)
+                _batchReturnButton.Enabled = false;
+
+            var person = GetSelectedPerson();
+            if (person == null)
+                return;
+
+            int check = ++_selectionCheck;
+            _ = EnableWhenHoldingAsync(person.PersonID, check);
+        }
+
+        // Handover and batch return need held assets.
+        private async Task EnableWhenHoldingAsync(
+            Guid personId, int check)
+        {
+            try
+            {
+                var equipmentService = Program.ServiceProvider
+                    .GetRequiredService<Core.Interfaces.IEquipmentService>();
+
+                var equipment = await equipmentService
+                    .GetEquipmentListAsync();
+
+                if (check != _selectionCheck || IsDisposed)
+                    return;
+
+                bool holding = equipment.Any(
+                    e => e.HolderPersonID == personId);
+
+                if (_handoverButton != null)
+                    _handoverButton.Enabled = holding;
+                if (_batchReturnButton != null)
+                    _batchReturnButton.Enabled = holding;
+            }
+            catch (Exception ex)
+            {
+                Program.LogException(ex, "Person holding check");
+            }
         }
 
         private void SetBusy(bool isBusy, string status)
