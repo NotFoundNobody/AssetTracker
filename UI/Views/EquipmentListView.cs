@@ -665,7 +665,8 @@ namespace UI.Views
                 });
                 panel.Controls.Add(new Label
                 {
-                    Text = $"Return from {equipment.HolderName}",
+                    Text = LanguageService.T(
+                        $"Return from {equipment.HolderName}"),
                     Dock = DockStyle.Top,
                     Height = 28,
                     Font = new Font(AppFont.Name, 10, FontStyle.Bold)
